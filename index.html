@@ -148,7 +148,11 @@ ul.sig li::before{content:"🔔";position:absolute;left:0;top:6px;font-size:13px
       <div class="sub">Monique Londema · trainer, opleider en financieel planner — de adviseur als regisseur</div>
     </div>
   </div>
-  <div style="background:#fff;border-radius:10px;padding:5px 12px;display:flex;align-items:center"><img id="nvhpLogoHdr" alt="NVHP — Voor een hypotheek die klopt" style="height:52px"></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="btn or" style="padding:7px 13px" onclick="exportDossier()">💾 Opslaan</button>
+    <button class="btn" style="padding:7px 13px;background:#2E4E8C" onclick="document.getElementById('impFile').click()">📂 Inladen</button>
+    <div style="background:#fff;border-radius:10px;padding:5px 12px;display:flex;align-items:center"><img id="nvhpLogoHdr" alt="NVHP — Voor een hypotheek die klopt" style="height:76px"></div>
+  </div>
   </div>
   <div class="quote">"Regie is niet alles zelf doen, maar zorgen dat het goed gebeurt."</div>
   <nav id="nav">
@@ -775,6 +779,7 @@ function kop(){return{naam:$('kopNaam').value.trim(),nr:$('kopNr').value.trim(),
 
 /* ═══════════ export / import ═══════════ */
 function exportDossier(){
+  if(!kop().naam&&!confirm('Er is nog geen cli\u00EBntnaam ingevuld in de dossierkop (tabblad Dossier). De bestandsnaam wordt dan \u201Edossier\u201D. Toch opslaan?'))return;
   const data={app:'RegieTool',versie:2,datum:new Date().toISOString(),
     kop:kop(),persons,verm,ipv,sch,docs,wensen,acties,specs,
     scan:scanState.vals,evalDatum:$('evalDatum').value,evalOms:$('evalOms').value};
@@ -799,7 +804,7 @@ $('impFile').addEventListener('change',e=>{
       $('evalDatum').value=d.evalDatum||'';$('evalOms').value=d.evalOms||'';
       seq=vSeq=iSeq=sSeq=dSeq=wSeq=aSeq=spSeq=Date.now()%100000;
       renderAll();renderStep();
-      alert('Dossier ingeladen: '+(k.naam||'zonder naam'));
+      alert('Dossier ingeladen: '+(k.naam||'zonder naam')+(d.datum?'\nOpgeslagen op: '+new Date(d.datum).toLocaleDateString('nl-NL')+' '+new Date(d.datum).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):''));
     }catch(err){alert('Inladen mislukt: '+err.message);}
     e.target.value='';
   };
@@ -1799,7 +1804,7 @@ function kopMeta(){
 function openPrint(title,body){
   const w=window.open('','_blank');
   w.document.write('<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>'+title+'</title><style>'+PRINTCSS+'</style></head><body>'
-    +'<div class="kop" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1>'+title+'</h1>'+kopMeta()+'</div><img src="'+NVHPLOGO+'" alt="NVHP" style="height:56px;flex-shrink:0"></div>'+body+PRINTDISC
+    +'<div class="kop" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1>'+title+'</h1>'+kopMeta()+'</div><img src="'+NVHPLOGO+'" alt="NVHP" style="height:88px;flex-shrink:0"></div>'+body+PRINTDISC
     +'<scr'+'ipt>window.onload=()=>window.print()<\/scr'+'ipt></body></html>');
   w.document.close();
 }
