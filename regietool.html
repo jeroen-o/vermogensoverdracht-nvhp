@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RegieTool — Generationele Vermogensoverdracht</title>
+<style>
+:root{
+  --navy:#1E3A6E; --navy-d:#152A52; --ink:#26324a; --muted:#5d6b85;
+  --orange:#E8940F; --orange-soft:#FDF3E0;
+  --ph1:#1E3A6E; --ph2:#2E7D4F; --ph3:#E07B1F; --ph4:#6B4C9F; --ph5:#17808A;
+  --bg:#F4F6FA; --card:#FFFFFF; --line:#DDE4EF;
+  --ok:#2E7D4F; --warn:#C77700; --spec:#6B4C9F; --ex:#9A3B3B;
+  --g0:#17808A; --g1:#2E7D4F; --g2:#1E3A6E; --g3:#E07B1F; --g4:#6B4C9F; --g5:#9A3B6E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+header{background:var(--navy);color:#fff;padding:20px 28px 0}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{font-size:23px;font-weight:700}
+header .sub{color:#C9D6EE;font-size:13.5px;margin-top:3px}
+header .quote{font-family:Georgia,serif;font-style:italic;color:#F3C871;font-size:13.5px;margin-top:5px}
+nav{display:flex;gap:2px;margin-top:14px;flex-wrap:wrap}
+nav button{background:transparent;border:none;color:#C9D6EE;padding:9px 11px;font-size:13px;cursor:pointer;border-radius:8px 8px 0 0;font-weight:600}
+nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+nav button.active{background:var(--bg);color:var(--navy)}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+.tab{display:none}.tab.active{display:block}
+h2{color:var(--navy);font-size:21px;margin-bottom:4px}
+h3{color:var(--navy);font-size:16px;margin-bottom:8px}
+.lead{color:var(--muted);margin-bottom:18px;max-width:82ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;padding:3px 9px;border-radius:20px}
+.b-ok{background:#E3F1E8;color:var(--ok)} .b-warn{background:#FBEEDC;color:var(--warn)} .b-spec{background:#EEE8F7;color:var(--spec)} .b-navy{background:#E4EAF6;color:var(--navy)}
+.b-ex{background:#F7E3E3;color:var(--ex)} .b-stief{background:#EEE8F7;color:var(--spec)}
+.b-dead{background:#E3E6EC;color:#4a5468} .b-min{background:#FBEEDC;color:var(--warn)}
+.b-side{background:#E4EAF6;color:var(--navy)} .b-samen{background:#E3F1E8;color:var(--ok)}
+.b-miss{background:#F7E3E3;color:var(--ex)}
+ul.clean{list-style:none} ul.clean li{padding:5px 0 5px 22px;position:relative}
+ul.clean li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:#EDF1F8;color:var(--navy);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:800;background:#F3F6FB;border-top:2px solid var(--line)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat .n{font-size:24px;font-weight:800;color:var(--navy)}
+.stat .l{font-size:13px;color:var(--muted);margin-top:2px}
+.regie-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.rl{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:14px 10px;text-align:center;cursor:pointer;transition:transform .12s}
+.rl:hover{transform:translateY(-2px)}
+.rl .big{font-size:34px;font-weight:800;line-height:1}
+.rl .nm{font-size:12.5px;font-weight:700;margin-top:6px;text-transform:uppercase;letter-spacing:.4px}
+.rl .st{font-size:11px;color:var(--muted)}
+.rl.sel{box-shadow:0 4px 14px rgba(30,58,110,.18)}
+.phase-detail{border-left:6px solid var(--navy)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.step-pill{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.step-pill.cur{background:var(--navy);border-color:var(--navy);color:#fff}
+.step-pill.done{border-color:var(--ok);color:var(--ok)}
+.q{padding:8px 0;border-bottom:1px dashed var(--line)}
+.q:last-child{border-bottom:none}
+.q label.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.q input[type=checkbox]{margin-top:4px;width:16px;height:16px;accent-color:var(--navy)}
+textarea,input[type=text],input[type=date],select{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;color:var(--ink);background:#FBFCFE}
+textarea,input[type=text]{width:100%;margin-top:6px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--navy)}
+textarea{min-height:56px;resize:vertical}
+.eur{display:flex;align-items:center;gap:8px;margin-top:6px}
+.eur span{font-weight:700;color:var(--navy)}
+.eur input{text-align:right;max-width:200px}
+.radio3{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.radio3 label{border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-weight:600;color:var(--muted)}
+.radio3 input{display:none}
+.radio3 label.on-ok{border-color:var(--ok);background:#E3F1E8;color:var(--ok)}
+.radio3 label.on-warn{border-color:var(--warn);background:#FBEEDC;color:var(--warn)}
+.radio3 label.on-spec{border-color:var(--spec);background:#EEE8F7;color:var(--spec)}
+.btnrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button.btn{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13.5px;font-weight:700;cursor:pointer}
+button.btn:hover{background:var(--navy-d)}
+button.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+button.btn.or{background:var(--orange)} button.btn.or:hover{background:#CE820C}
+button.btn.mini{padding:3px 10px;font-size:12px}
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:2px}
+.moment{position:relative;margin-bottom:14px}
+.moment::before{content:"";position:absolute;left:-24px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--orange);border:3px solid #fff;box-shadow:0 0 0 2px var(--orange)}
+.moment.locked::before{background:#B9C4D8;box-shadow:0 0 0 2px #B9C4D8}
+details.uitw{margin-top:10px;border:1px solid var(--line);border-radius:9px;background:#F8FAFD}
+details.uitw summary{cursor:pointer;padding:9px 13px;font-weight:700;color:var(--navy);font-size:13.5px}
+details.uitw .inner{padding:2px 16px 14px}
+.locked-body{color:var(--muted);font-style:italic}
+.quiz-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.quiz-item .opts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.quiz-item .opts button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.quiz-item .fb{margin-top:8px;font-size:13.5px;display:none;border-radius:8px;padding:8px 12px}
+.fb.good{background:#E3F1E8;color:#1D5C38;display:block}
+.fb.bad{background:#FBE3E3;color:#8F2323;display:block}
+.small{font-size:12.5px;color:var(--muted)}
+.disclaimer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:26px;padding-top:12px;max-width:105ch}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.frm label{font-size:12.5px;font-weight:700;color:var(--navy);display:block;margin-bottom:3px}
+.frm input,.frm select{width:100%}
+.hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+.svgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#FBFCFE;padding:6px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.gen{margin-bottom:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.gen-h{padding:8px 16px;color:#fff;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between}
+.gen-b{padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;min-height:56px}
+.gen-b .empty{color:var(--muted);font-style:italic;font-size:13px;align-self:center}
+.groupbox{border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px}
+.groupbox .gt{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.groupbox .cards{display:flex;gap:10px;flex-wrap:wrap}
+.pcard{border:1.5px solid var(--line);border-radius:10px;background:#FBFCFE;padding:10px 12px;min-width:190px;max-width:240px;position:relative}
+.pcard.dead{background:#F1F2F5;border-style:dashed}
+.pcard.exp{border-color:var(--ex)}
+.pcard .nm{font-weight:800;font-size:14.5px;color:var(--navy)}
+.pcard.dead .nm{color:#4a5468}
+.pcard .dt{font-size:12.5px;color:var(--muted);margin-top:2px}
+.pcard .age{font-size:12.5px;font-weight:700;margin-top:1px}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.pact{position:absolute;top:6px;right:8px;display:flex;gap:6px}
+.pact button{border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted)}
+.pact button:hover{color:var(--navy)}
+ul.sig{list-style:none}
+ul.sig li{padding:6px 0 6px 26px;position:relative;border-bottom:1px dashed var(--line);font-size:13.5px}
+ul.sig li:last-child{border-bottom:none}
+ul.sig li::before{content:"🔔";position:absolute;left:0;top:6px;font-size:13px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:14px;margin-right:4px}
+.t-ok{background:#E3F1E8;color:var(--ok)}.t-warn{background:#FBEEDC;color:var(--warn)}.t-spec{background:#EEE8F7;color:var(--spec)}
+.note{border-left:4px solid var(--orange);background:var(--orange-soft);padding:9px 13px;border-radius:0 8px 8px 0;font-size:13px;margin:10px 0}
+@media(max-width:760px){.regie-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" style="justify-content:space-between">
+  <div style="display:flex;align-items:center;gap:14px">
+    <div>
+      <h1>RegieTool · Generationele Vermogensoverdracht</h1>
+      <div class="sub">De financieel adviseur als regisseur — DFO · dienstverlening voor financiële ondernemers</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="btn or" style="padding:7px 13px" onclick="exportDossier()">💾 Opslaan</button>
+    <button class="btn" style="padding:7px 13px;background:#2E4E8C" onclick="document.getElementById('impFile').click()">📂 Inladen</button>
+    <div style="background:#fff;border-radius:10px;padding:5px 12px;display:flex;align-items:center"><img id="nvhpLogoHdr" alt="DFO — dienstverlening voor financiële ondernemers" style="height:104px"></div>
+  </div>
+  </div>
+  <div class="quote">"Regie is niet alles zelf doen, maar zorgen dat het goed gebeurt."</div>
+  <nav id="nav">
+    <button data-t="overzicht" class="active">Dossier</button>
+    <button data-t="regie">REGIE-model</button>
+    <button data-t="scan">Scan</button>
+    <button data-t="gezin">Gezin</button>
+    <button data-t="vermogen">Vermogen</button>
+    <button data-t="schenk">Schenkingen</button>
+    <button data-t="docs">Documenten</button>
+    <button data-t="wensen">Wensen</button>
+    <button data-t="acties">Regie &amp; acties</button>
+    <button data-t="kist">Gereedschapskist</button>
+    <button data-t="signalen">Signalen</button>
+    <button data-t="casus">Casus</button>
+    <button data-t="gesprek">Gesprek</button>
+  </nav>
+</header>
+<main>
+<!-- ══════════ DOSSIER ══════════ -->
+<section class="tab active" id="tab-overzicht">
+  <h2>Klantdossier</h2>
+  <p class="lead">Werkend dossier voor de regisserende adviseur: gezinssituatie met tekening, vermogen, inkomen &amp; verzekeringen, schenkingen, documenten, wensen, acties en specialisten. Gegevens staan alléén in dit scherm — <b>bewaar het dossier als bestand</b> en laad het later weer in.</p>
+  <div class="card">
+    <h3>Dossierkop</h3>
+    <div class="frm">
+      <div style="grid-column:span 2"><label>Cliënt(en)</label><input type="text" id="kopNaam" placeholder="Bijv. J. en M. van Dijk"></div>
+      <div><label>Dossiernummer</label><input type="text" id="kopNr" placeholder="Bijv. 2026-014"></div>
+      <div><label>Adviseur</label><input type="text" id="kopAdv" placeholder="Uw naam"></div>
+      <div><label>Kantoor</label><input type="text" id="kopKantoor" placeholder="Kantoornaam"></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" onclick="exportDossier()">💾 Dossier opslaan (.json)</button>
+      <button class="btn sec" onclick="document.getElementById('impFile').click()">📂 Dossier inladen</button>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+      <button class="btn or" onclick="printDossier()">🖨 Print klantdossier</button>
+      <button class="btn sec" onclick="loadDemo()">Voorbeeld: casus Van Dijk</button>
+      <button class="btn sec" onclick="clearAll()">Nieuw / alles wissen</button>
+    </div>
+    <p class="hint" style="margin-top:8px">Eén dossier = één cliënt(enpaar). Voor een ander cliëntenpaar: sla dit dossier op, kies "Nieuw" en begin een vers dossier. Het .json-bestand bewaart u zelf in uw dossiermap — er wordt niets online of in de browser opgeslagen.</p>
+  </div>
+  <div class="grid g3" style="margin-bottom:18px">
+    <div class="stat"><div class="n">± 3,7 mln</div><div class="l">65-plussers in 2026 (&gt; 20% van de bevolking); 80-plussers groeien het snelst</div></div>
+    <div class="stat"><div class="n">± € 2.800 mld</div><div class="l">gezamenlijk vermogen van Nederlandse huishoudens</div></div>
+    <div class="stat"><div class="n">&gt; 100.000</div><div class="l">huishoudens met enkele tonnen overwaarde</div></div>
+    <div class="stat"><div class="n">10.000-en</div><div class="l">ondernemers bereiken komende 10 jaar de pensioenleeftijd</div></div>
+    <div class="stat"><div class="n">Complexere gezinnen</div><div class="l">tweede huwelijken, stiefkinderen — oude testamenten sluiten vaak niet meer aan</div></div>
+    <div class="stat"><div class="n">❤️ Warme hand</div><div class="l">liever geven met de warme hand dan met de koude</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>5 hardnekkige misverstanden</h3>
+      <ul class="clean">
+        <li>"Oude testamenten zijn prima."</li>
+        <li>"Vermogensoverdracht gaat alleen over belasting."</li>
+        <li>"Schenken is altijd slim."</li>
+        <li>"Alleen vermogende klanten hebben dit advies nodig."</li>
+        <li>"De notaris lost alles op."</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>De adviseur ziet het totaalplaatje</h3>
+      <table>
+        <tr><th style="width:48%">Dit doe ik WÉL</th><th>Dit doe ik NIET</th></tr>
+        <tr><td>Signaleren · agenderen · analyseren · regie voeren · doorverwijzen · monitoren</td>
+            <td>Testament schrijven · fiscale constructies ontwerpen · juridische uitleg geven · aangiften verzorgen · notarieel adviseren</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ REGIE ══════════ -->
+<section class="tab" id="tab-regie">
+  <h2>Het REGIE-model</h2>
+  <p class="lead">Jij leidt het proces, bewaakt de samenhang en zorgt voor de juiste stappen op het juiste moment. Klik op een fase. Dit is geen model naast de praktijk, maar de <i>houding</i> van de integraal financieel adviseur.</p>
+  <div class="regie-row" id="regieRow"></div>
+  <div class="card phase-detail" id="regieDetail"></div>
+  <div class="card">
+    <h3>Jouw rol als regisseur</h3>
+    <p>Jij bent het vaste aanspreekpunt, bewaakt de samenhang, houdt het overzicht en zorgt dat de klant en familie grip houden op hun financiële toekomst.</p>
+    <div class="grid g5" style="margin-top:12px">
+      <div><span class="badge b-ok">✓</span> Duidelijkheid voor klant en familie</div>
+      <div><span class="badge b-ok">✓</span> Minder risico op conflicten</div>
+      <div><span class="badge b-ok">✓</span> Fiscale en financiële voordelen benut</div>
+      <div><span class="badge b-ok">✓</span> Rust, overzicht en zekerheid</div>
+      <div><span class="badge b-ok">✓</span> Toekomstbestendige overdracht</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SCAN ══════════ -->
+<section class="tab" id="tab-scan">
+  <h2>VermogensoverdrachtScan©</h2>
+  <p class="lead">Zeven stappen: signaleren, analyseren en de juiste vervolgstap zetten. Stap 2 en 3 kunnen automatisch worden gevuld vanuit de registers. Stap 7 genereert een printbaar concept-regieplan.</p>
+  <div class="steps" id="scanSteps"></div>
+  <div class="card" id="scanBody"></div>
+  <div class="btnrow">
+    <button class="btn sec" id="btnPrev">← Vorige</button>
+    <button class="btn" id="btnNext">Volgende →</button>
+    <button class="btn or" id="btnPrintScan" style="display:none">🖨 Print regieplan</button>
+  </div>
+</section>
+
+<!-- ══════════ GEZIN ══════════ -->
+<section class="tab" id="tab-gezin">
+  <h2>Gezinssituatie in kaart</h2>
+  <p class="lead">Ouders, grootouders, exen, kinderen mét hun (ex-)partners, kleinkinderen en achterkleinkinderen — met geboortedatum, leeftijd en overlijden. De tekening (genogram) wordt automatisch gegenereerd.</p>
+  <div class="card">
+    <h3>Persoon toevoegen</h3>
+    <div class="frm">
+      <div style="grid-column:span 2"><label>Naam</label><input type="text" id="fNaam" placeholder="Bijv. Jan van Dijk"></div>
+      <div><label>Relatie / rol</label>
+        <select id="fRol">
+          <option value="c1">Cliënt 1</option><option value="c2">Cliënt 2 / partner</option>
+          <option value="ex">Ex-partner van cliënt</option><option value="ouder">Ouder</option>
+          <option value="grootouder">Grootouder</option><option value="kind">Kind</option>
+          <option value="kindpartner">Partner van kind (schoonkind)</option>
+          <option value="kindex">Ex-partner van kind</option>
+          <option value="kleinkind">Kleinkind</option><option value="achterkleinkind">Achterkleinkind</option>
+        </select>
+      </div>
+      <div><label>Geslacht <span style="font-weight:400;color:var(--muted)">(tekening)</span></label>
+        <select id="fGes"><option value="x">—</option><option value="m">Man (vierkant)</option><option value="v">Vrouw (cirkel)</option></select>
+      </div>
+      <div id="wKant" style="display:none"><label id="lKant">Aan de kant van</label>
+        <select id="fKant"><option value="c1">Cliënt 1</option><option value="c2">Cliënt 2 / partner</option></select>
+      </div>
+      <div id="wKindVan" style="display:none"><label>Kind van</label>
+        <select id="fKindVan"><option value="samen">Cliënt 1 én 2 samen</option><option value="c1">Alleen cliënt 1</option><option value="c2">Alleen cliënt 2</option></select>
+        <div class="hint">Kind van één cliënt = stiefkind t.o.v. de ander.</div>
+      </div>
+      <div id="wOuderP" style="display:none"><label id="lOuderP">Hoort bij</label>
+        <select id="fOuderP"></select>
+      </div>
+      <div><label>Geboortedatum</label><input type="date" id="fGeb"></div>
+      <div><label>Overlijdensdatum</label><input type="date" id="fOvl"></div>
+      <div style="grid-column:span 2"><label>Notitie</label><input type="text" id="fNot" placeholder="Bijv. uit eerste huwelijk · ligt in echtscheiding"></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" id="btnAdd">+ Toevoegen</button>
+      <button class="btn sec" id="btnCancel" style="display:none">Annuleren</button>
+      <button class="btn sec" id="btnClearGezin">Gezin wissen</button>
+      <button class="btn sec" id="btnSvg">⬇ Tekening (SVG)</button>
+      <button class="btn or" onclick="printDossier()">🖨 Print klantdossier</button>
+    </div>
+  </div>
+  <div class="card" id="drawCard" style="display:none">
+    <h3>Tekening gezinssituatie</h3>
+    <div class="svgwrap" id="svgWrap"></div>
+    <div class="legend">
+      <span><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#1E3A6E" stroke-width="2.5"/></svg> huwelijk / relatie</span>
+      <span><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#9A3B3B" stroke-width="2" stroke-dasharray="5 4"/><text x="13" y="10" fill="#9A3B3B" font-size="10" font-weight="bold">//</text></svg> ex-relatie</span>
+      <span><svg width="16" height="16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="#26324a" stroke-width="1.6"/></svg> man</span>
+      <span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="#26324a" stroke-width="1.6"/></svg> vrouw</span>
+      <span><svg width="16" height="16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="#7a8399" stroke-width="1.6"/><line x1="2" y1="2" x2="14" y2="14" stroke="#7a8399" stroke-width="1.6"/><line x1="14" y1="2" x2="2" y2="14" stroke="#7a8399" stroke-width="1.6"/></svg> overleden (†)</span>
+      <span style="color:var(--spec);font-weight:700">paarse rand</span> = stiefkind
+    </div>
+  </div>
+  <div id="board"></div>
+  <div class="card" id="sigCard" style="display:none">
+    <h3>🔔 Signalering gezinssituatie</h3>
+    <ul class="sig" id="sigList"></ul>
+  </div>
+  <div class="card" id="tblCard" style="display:none">
+    <h3>Tabelweergave</h3>
+    <div style="overflow-x:auto"><table id="tbl"></table></div>
+  </div>
+</section>
+
+<!-- ══════════ VERMOGEN ══════════ -->
+<section class="tab" id="tab-vermogen">
+  <h2>Vermogensoverzicht</h2>
+  <p class="lead">Alle vermogensbestanddelen in samenhang (REGIE-fase 3): per categorie, box en eigenaar. Daaronder: inkomen, pensioen en verzekeringen.</p>
+  <div class="card">
+    <h3>Vermogensbestanddeel toevoegen</h3>
+    <div class="frm">
+      <div style="grid-column:span 2"><label>Omschrijving</label><input type="text" id="vOms" placeholder="Bijv. Eigen woning (WOZ)"></div>
+      <div><label>Categorie</label>
+        <select id="vCat">
+          <option value="woning">Eigen woning</option><option value="beleggingen">Beleggingen</option>
+          <option value="spaargeld">Spaargeld</option><option value="vastgoednl">Vastgoed NL (verhuurd)</option>
+          <option value="vastgoedbl">Vastgoed buitenland</option><option value="onderneming">Onderneming / AB</option>
+          <option value="overig">Overig</option><option value="schuld">Schuld / hypotheek</option>
+        </select>
+      </div>
+      <div><label>Box</label><select id="vBox"><option value="3">Box 3</option><option value="1">Box 1</option><option value="2">Box 2</option></select></div>
+      <div><label>Eigenaar</label><select id="vEig"><option value="samen">Samen</option><option value="c1">Cliënt 1</option><option value="c2">Cliënt 2</option></select></div>
+      <div><label>Waarde</label><div class="eur" style="margin-top:0"><span>€</span><input type="text" inputmode="numeric" id="vWaarde" class="eurin" placeholder="0"></div></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" id="vAdd">+ Toevoegen</button>
+      <button class="btn sec" id="vCancel" style="display:none">Annuleren</button>
+      <button class="btn sec" id="vClear">Wissen</button>
+      <button class="btn or" onclick="printDossier()">🖨 Print klantdossier</button>
+    </div>
+  </div>
+  <div class="card" id="vTblCard" style="display:none">
+    <h3>Overzicht vermogen</h3>
+    <div style="overflow-x:auto"><table id="vTbl"></table></div>
+    <div class="grid g3" style="margin-top:14px" id="vStats"></div>
+  </div>
+  <div class="card">
+    <h3>Inkomen, pensioen &amp; verzekeringen toevoegen</h3>
+    <div class="frm">
+      <div><label>Soort</label>
+        <select id="iSoort">
+          <option value="aow">AOW</option><option value="pensioen">Werkgeverspensioen</option>
+          <option value="lijfrente">Lijfrente</option><option value="inkomen">Inkomen uit arbeid/onderneming</option>
+          <option value="orv">Overlijdensrisicoverzekering</option><option value="uitvaart">Uitvaartverzekering</option>
+          <option value="overig">Overig</option>
+        </select>
+      </div>
+      <div style="grid-column:span 2"><label>Omschrijving</label><input type="text" id="iOms" placeholder="Bijv. ABP-pensioen · ORV bij hypotheek"></div>
+      <div><label>Van / begunstigde</label><select id="iWie"><option value="c1">Cliënt 1</option><option value="c2">Cliënt 2</option><option value="samen">Samen</option><option value="anders">Anders (zie notitie)</option></select></div>
+      <div><label>Bedrag</label><div class="eur" style="margin-top:0"><span>€</span><input type="text" inputmode="numeric" id="iBedrag" class="eurin" placeholder="0"></div></div>
+      <div><label>Per</label><select id="iPer"><option value="jaar">per jaar (bruto)</option><option value="kapitaal">eenmalig kapitaal</option></select></div>
+      <div style="grid-column:span 2"><label>Notitie <span style="font-weight:400;color:var(--muted)">(o.a. begunstiging actueel?)</span></label><input type="text" id="iNot" placeholder="Bijv. begunstiging nog op ex-partner?"></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" id="iAdd">+ Toevoegen</button>
+      <button class="btn sec" id="iCancel" style="display:none">Annuleren</button>
+      <button class="btn sec" id="iClear">Wissen</button>
+    </div>
+  </div>
+  <div class="card" id="iTblCard" style="display:none">
+    <h3>Inkomen, pensioen &amp; verzekeringen</h3>
+    <div style="overflow-x:auto"><table id="iTbl"></table></div>
+  </div>
+  <div class="card" id="vSigCard" style="display:none">
+    <h3>🔔 Signalering vermogen &amp; inkomen</h3>
+    <ul class="sig" id="vSigList"></ul>
+  </div>
+</section>
+<!-- ══════════ SCHENKINGEN ══════════ -->
+<section class="tab" id="tab-schenk">
+  <h2>Schenkingsregister</h2>
+  <p class="lead">Wie schonk wat aan wie, wanneer, met of zonder uitsluitingsclausule. De ontvanger kiest u uit het gezin (of typt u vrij).</p>
+  <div class="card">
+    <h3>Schenking toevoegen</h3>
+    <div class="frm">
+      <div><label>Datum</label><input type="date" id="sDatum"></div>
+      <div><label>Status</label><select id="sStatus"><option value="gedaan">Gedaan</option><option value="voorgenomen">Voorgenomen</option></select></div>
+      <div><label>Schenker</label><select id="sSchenker"><option value="samen">Cliënt 1 &amp; 2 samen</option><option value="c1">Cliënt 1</option><option value="c2">Cliënt 2</option></select></div>
+      <div><label>Ontvanger</label><input type="text" id="sOntv" list="familieList" placeholder="Kies of typ een naam"><datalist id="familieList"></datalist></div>
+      <div><label>Bedrag</label><div class="eur" style="margin-top:0"><span>€</span><input type="text" inputmode="numeric" id="sBedrag" class="eurin" placeholder="0"></div></div>
+      <div><label>Soort</label>
+        <select id="sSoort">
+          <option value="jaarlijks">Jaarlijkse vrijstelling</option>
+          <option value="verhoogd">Eenmalig verhoogde vrijstelling</option>
+          <option value="belast">Belaste schenking</option>
+          <option value="papier">Schenking op papier</option>
+          <option value="lening">Familielening (geen schenking)</option>
+        </select>
+      </div>
+      <div><label>Uitsluitingsclausule</label><select id="sUits"><option value="ja">Ja</option><option value="nee">Nee</option><option value="onbekend">Onbekend</option></select></div>
+      <div><label>Notarieel vastgelegd</label><select id="sNot"><option value="ja">Ja</option><option value="nee">Nee</option><option value="onbekend">Onbekend</option></select></div>
+      <div style="grid-column:span 2"><label>Notitie</label><input type="text" id="sNotitie" placeholder="Bijv. t.b.v. aankoop woning"></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" id="sAdd">+ Toevoegen</button>
+      <button class="btn sec" id="sCancel" style="display:none">Annuleren</button>
+      <button class="btn sec" id="sClear">Wissen</button>
+      <button class="btn or" onclick="printDossier()">🖨 Print klantdossier</button>
+    </div>
+  </div>
+  <div class="card" id="sTblCard" style="display:none">
+    <h3>Register</h3>
+    <div style="overflow-x:auto"><table id="sTbl"></table></div>
+    <h3 style="margin-top:16px">Totaal per ontvanger</h3>
+    <div style="overflow-x:auto"><table id="sTotTbl" style="max-width:480px"></table></div>
+  </div>
+  <div class="card" id="sSigCard" style="display:none">
+    <h3>🔔 Signalering schenkingen</h3>
+    <ul class="sig" id="sSigList"></ul>
+    <p class="small" style="margin-top:8px">Vrijstellingen, tarieven en vormgeving: fiscalist of notaris — dit register signaleert alleen.</p>
+  </div>
+</section>
+
+<!-- ══════════ DOCUMENTEN ══════════ -->
+<section class="tab" id="tab-docs">
+  <h2>Documentenregister</h2>
+  <p class="lead">Welke documenten spelen — en zijn ze aanwezig én actueel? De status kan worden overgenomen in stap 3 van de scan.</p>
+  <div class="card">
+    <h3>Document toevoegen</h3>
+    <div class="frm">
+      <div style="grid-column:span 2"><label>Document</label><input type="text" id="dNaam" placeholder="Bijv. Testament cliënt 1"></div>
+      <div><label>Status</label>
+        <select id="dStatus">
+          <option value="actueel">✔ Aanwezig &amp; actueel</option>
+          <option value="aandacht">⚠ Aanwezig, actualisatie nodig</option>
+          <option value="ontbreekt">✘ Ontbreekt</option>
+          <option value="onbekend">? Onbekend / opvragen</option>
+        </select>
+      </div>
+      <div><label>Datum document</label><input type="date" id="dDatum"></div>
+      <div><label>Laatst beoordeeld</label><input type="date" id="dBeoord"></div>
+      <div><label>Bewaarplaats / notaris</label><input type="text" id="dPlaats" placeholder="Bijv. Notaris Jansen"></div>
+      <div style="grid-column:span 2"><label>Notitie</label><input type="text" id="dNot" placeholder="Bijv. opgesteld vóór tweede huwelijk"></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" id="dAdd">+ Toevoegen</button>
+      <button class="btn sec" id="dCancel" style="display:none">Annuleren</button>
+      <button class="btn or" id="dPreset">Standaardset laden</button>
+      <button class="btn sec" id="dClear">Wissen</button>
+    </div>
+  </div>
+  <div class="card" id="dTblCard" style="display:none">
+    <h3>Register</h3>
+    <div style="overflow-x:auto"><table id="dTbl"></table></div>
+  </div>
+  <div class="card" id="dSigCard" style="display:none">
+    <h3>🔔 Signalering documenten</h3>
+    <ul class="sig" id="dSigList"></ul>
+  </div>
+</section>
+
+<!-- ══════════ WENSEN ══════════ -->
+<section class="tab" id="tab-wensen">
+  <h2>Wensenregister</h2>
+  <p class="lead">De kern van het gesprek (REGIE-fase 2): welke wensen hebben de cliënten voor elkaar, de kinderen en de kleinkinderen — en zijn die besproken en vastgelegd? Een wens die alleen is uitgesproken, bestaat juridisch niet.</p>
+  <div class="card">
+    <h3>Wens toevoegen</h3>
+    <div class="frm">
+      <div style="grid-column:span 2"><label>Wens</label><input type="text" id="wWens" placeholder="Bijv. vakantiewoning Frankrijk naar Linda"></div>
+      <div><label>Betrokkene(n)</label><input type="text" id="wWie" list="familieList" placeholder="Kies of typ een naam"></div>
+      <div><label>Status</label>
+        <select id="wStatus">
+          <option value="nog">Nog te bespreken</option>
+          <option value="besproken">Besproken met cliënt(en)</option>
+          <option value="familie">Besproken met familie</option>
+          <option value="vastgelegd">Vastgelegd (notarieel/schriftelijk)</option>
+        </select>
+      </div>
+      <div><label>Benodigd instrument (indicatie)</label>
+        <select id="wInstr">
+          <option value="nader">Nader te bepalen (specialist)</option>
+          <option value="testament">Testament / legaat</option>
+          <option value="schenking">Schenking / schenkingsplan</option>
+          <option value="levenstestament">Levenstestament</option>
+          <option value="hv">Huwelijkse voorwaarden</option>
+          <option value="begunstiging">Begunstiging</option>
+          <option value="overig">Overig</option>
+        </select>
+      </div>
+      <div style="grid-column:span 2"><label>Notitie</label><input type="text" id="wNotitie" placeholder="Bijv. andere kinderen weten dit nog niet"></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" id="wAdd">+ Toevoegen</button>
+      <button class="btn sec" id="wCancel" style="display:none">Annuleren</button>
+      <button class="btn sec" id="wClear">Wissen</button>
+      <button class="btn or" onclick="printDossier()">🖨 Print klantdossier</button>
+    </div>
+  </div>
+  <div class="card" id="wTblCard" style="display:none">
+    <h3>Register</h3>
+    <div style="overflow-x:auto"><table id="wTbl"></table></div>
+  </div>
+  <div class="card" id="wSigCard" style="display:none">
+    <h3>🔔 Signalering wensen</h3>
+    <ul class="sig" id="wSigList"></ul>
+  </div>
+</section>
+
+<!-- ══════════ REGIE & ACTIES ══════════ -->
+<section class="tab" id="tab-acties">
+  <h2>Regie &amp; acties</h2>
+  <p class="lead">Het werkende hart van de regierol: wie doet wat, wanneer — en welke specialisten zijn met welke opdracht ingeschakeld (REGIE-fase 4 en 5).</p>
+  <div class="card">
+    <h3>Actie toevoegen</h3>
+    <div class="frm">
+      <div style="grid-column:span 2"><label>Actie</label><input type="text" id="aActie" placeholder="Bijv. levenstestament laten opstellen"></div>
+      <div><label>Eigenaar</label>
+        <select id="aEig"><option>Adviseur</option><option>Cliënt(en)</option><option>Notaris</option><option>Fiscalist</option><option>Estate planner</option><option>Accountant</option><option>Overig</option></select>
+      </div>
+      <div><label>Deadline</label><input type="date" id="aDeadline"></div>
+      <div><label>Status</label><select id="aStatus"><option value="open">Open</option><option value="bezig">In behandeling</option><option value="afgerond">Afgerond</option></select></div>
+      <div style="grid-column:span 2"><label>Notitie</label><input type="text" id="aNot" placeholder="Bijv. afspraak notaris gepland"></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" id="aAdd">+ Toevoegen</button>
+      <button class="btn sec" id="aCancel" style="display:none">Annuleren</button>
+      <button class="btn sec" id="aClear">Acties wissen</button>
+    </div>
+  </div>
+  <div class="card" id="aTblCard" style="display:none">
+    <h3>Actielijst</h3>
+    <div style="overflow-x:auto"><table id="aTbl"></table></div>
+  </div>
+  <div class="card">
+    <h3>Specialist toevoegen (netwerk in dit dossier)</h3>
+    <div class="frm">
+      <div><label>Rol</label>
+        <select id="spRol"><option>Notaris</option><option>Fiscalist</option><option>Estate planner</option><option>Accountant</option><option>Verzekeringsadviseur</option><option>Vermogensbeheerder</option><option>Overig</option></select>
+      </div>
+      <div><label>Naam</label><input type="text" id="spNaam" placeholder="Naam specialist"></div>
+      <div><label>Kantoor / contact</label><input type="text" id="spContact" placeholder="Kantoor · telefoon · e-mail"></div>
+      <div style="grid-column:span 2"><label>Opdracht / doel van de inschakeling</label><input type="text" id="spOpdracht" placeholder="Bijv. testamenten actualiseren + legaat Franse woning beoordelen"></div>
+      <div><label>Status</label><select id="spStatus"><option value="te benaderen">Te benaderen</option><option value="benaderd">Benaderd</option><option value="in behandeling">In behandeling</option><option value="afgerond">Afgerond</option></select></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" id="spAdd">+ Toevoegen</button>
+      <button class="btn sec" id="spCancel" style="display:none">Annuleren</button>
+      <button class="btn sec" id="spClear">Specialisten wissen</button>
+    </div>
+  </div>
+  <div class="card" id="spTblCard" style="display:none">
+    <h3>Specialisten &amp; doorverwijzingen</h3>
+    <div style="overflow-x:auto"><table id="spTbl"></table></div>
+  </div>
+  <div class="card">
+    <h3>Evaluatiemoment (REGIE-fase 5)</h3>
+    <div class="frm">
+      <div><label>Evaluatiedatum</label><input type="date" id="evalDatum"></div>
+      <div style="grid-column:span 2"><label>Omschrijving</label><input type="text" id="evalOms" placeholder="Bijv. jaarlijkse review + check testamenten"></div>
+    </div>
+    <div class="btnrow" style="margin-bottom:0">
+      <button class="btn" onclick="downloadIcs()">📅 Agenda-afspraak downloaden (.ics)</button>
+      <button class="btn or" onclick="printDossier()">🖨 Print klantdossier</button>
+    </div>
+    <p class="hint" style="margin-top:8px">Het .ics-bestand opent in Outlook/Google/Apple Agenda. Plan sowieso een evaluatie na iedere levensgebeurtenis of wetswijziging.</p>
+  </div>
+  <div class="card" id="aSigCard" style="display:none">
+    <h3>🔔 Signalering regie</h3>
+    <ul class="sig" id="aSigList"></ul>
+  </div>
+</section>
+<!-- ══════════ GEREEDSCHAPSKIST ══════════ -->
+<section class="tab" id="tab-kist">
+  <h2>Gereedschapskist · instrumenten op hoofdlijnen</h2>
+  <p class="lead">Doel: <b>herkennen en signaleren</b> — niet juridisch adviseren. Bewust zonder bedragen en vrijstellingen (wijzigen jaarlijks); vormgeving via notaris/fiscalist.</p>
+  <div class="btnrow" style="margin:0 0 16px"><button class="btn or" onclick="printKist()">🖨 Print gereedschapskist (A4)</button></div>
+  <div id="kistInhoud">
+  <div class="card"><h3>Nalaten</h3>
+    <table>
+      <tr><th style="width:20%">Instrument</th><th style="width:38%">Op hoofdlijnen</th><th style="width:22%">Lampje</th><th>Rol adviseur</th></tr>
+      <tr><td><b>Testament (langstlevende)</b></td><td>Wie erft; beschermt de positie van de achterblijvende partner.</td><td>Oud testament · nieuw huwelijk · samengesteld gezin</td><td><span class="tag t-ok">zelf</span> agenderen; <span class="tag t-spec">specialist</span> inhoud</td></tr>
+      <tr><td><b>Tweetrapsmaking</b></td><td>Eerst erfgenaam 1, daarna (het restant) erfgenaam 2.</td><td>Vermogen "in de familie" houden</td><td><span class="tag t-spec">specialist</span></td></tr>
+      <tr><td><b>Legaat</b></td><td>Specifiek goed of bedrag aan specifieke persoon.</td><td>Wens voor één goed/persoon · stiefkind</td><td><span class="tag t-warn">samen</span> wens; <span class="tag t-spec">specialist</span> vastleggen</td></tr>
+      <tr><td><b>Executeur</b></td><td>Wikkelt de nalatenschap af, houdt regie.</td><td>Niemand benoemd · complexe familie</td><td><span class="tag t-ok">zelf</span> bespreken wie</td></tr>
+      <tr><td><b>Testamentair bewind</b></td><td>Erfdeel wordt (tijdelijk) beheerd.</td><td>Jonge erfgenaam · kind met beperking</td><td><span class="tag t-spec">specialist</span></td></tr>
+    </table></div>
+  <div class="card"><h3>Schenken</h3>
+    <table>
+      <tr><th style="width:20%">Instrument</th><th style="width:38%">Op hoofdlijnen</th><th style="width:22%">Lampje</th><th>Rol adviseur</th></tr>
+      <tr><td><b>Jaarlijkse schenking</b></td><td>Jaarlijks belastingvrij binnen de vrijstelling.</td><td>Groot box 3-vermogen · warme hand</td><td><span class="tag t-warn">samen</span> plan + eigen liquiditeit</td></tr>
+      <tr><td><b>Eenmalig verhoogd</b></td><td>Eenmalig hoger bedrag aan kind (voorwaarden!).</td><td>Kind koopt woning · grote levensstap</td><td><span class="tag t-warn">samen</span>; voorwaarden <span class="tag t-spec">fiscalist</span></td></tr>
+      <tr><td><b>Schenking op papier</b></td><td>Schuldigerkenning: notariële akte + jaarlijkse rente vereist.</td><td>Vermogen zit vast in stenen</td><td><span class="tag t-spec">specialist</span> — zonder juiste vorm werkt het niet</td></tr>
+      <tr><td><b>Schenkingsplan</b></td><td>Meerjarig gestructureerd schenken.</td><td>Structurele wens · meerdere kinderen</td><td><span class="tag t-warn">samen</span> in financieel plan</td></tr>
+      <tr><td><b>Familielening / -hypotheek</b></td><td>Lening tegen zakelijke voorwaarden — alternatief voor schenken.</td><td>Gelijkheid bewaken · scheidingsrisico kind</td><td><span class="tag t-warn">samen</span>; vastlegging <span class="tag t-spec">specialist</span></td></tr>
+    </table></div>
+  <div class="card"><h3>Regie bij leven</h3>
+    <table>
+      <tr><th style="width:20%">Instrument</th><th style="width:38%">Op hoofdlijnen</th><th style="width:22%">Lampje</th><th>Rol adviseur</th></tr>
+      <tr><td><b>Levenstestament</b></td><td>Notariële volmacht + wensen voor als iemand niet meer zelf kan beslissen (financieel, medisch, persoonlijk). Zonder: beschermingsmaatregel via de rechter.</td><td>65+ · gezondheidsklachten · ondernemer · eigenlijk iedereen</td><td><span class="tag t-ok">zelf</span> belang uitleggen; <span class="tag t-spec">notaris</span> opstellen</td></tr>
+      <tr><td><b>(Bank)volmacht</b></td><td>Beperktere machtiging voor specifieke zaken.</td><td>Volmachten onbekend of verouderd</td><td><span class="tag t-ok">zelf</span> inventariseren</td></tr>
+    </table></div>
+  <div class="card"><h3>Bescherming</h3>
+    <table>
+      <tr><th style="width:20%">Instrument</th><th style="width:38%">Op hoofdlijnen</th><th style="width:22%">Lampje</th><th>Rol adviseur</th></tr>
+      <tr><td><b>Uitsluitingsclausule</b></td><td>Schenking/erfenis blijft privé van het kind bij scheiding.</td><td>Schenken aan kind met relatierisico</td><td><span class="tag t-ok">zelf</span> signaleren; <span class="tag t-spec">notaris</span></td></tr>
+      <tr><td><b>Huwelijkse voorwaarden</b></td><td>Wat is van wie — grote invloed op de nalatenschap.</td><td>Tweede huwelijk · inhoud onbekend</td><td><span class="tag t-warn">samen</span> opvragen; <span class="tag t-spec">specialist</span></td></tr>
+      <tr><td><b>Samenlevingscontract</b></td><td>Basisregeling ongehuwd samenwonenden — partners erven niet automatisch.</td><td>Samenwonen zonder contract</td><td><span class="tag t-ok">zelf</span> agenderen; <span class="tag t-spec">notaris</span></td></tr>
+      <tr><td><b>Begunstiging polis/pensioen</b></td><td>Wie ontvangt de uitkering — staat lós van het testament.</td><td>Scheiding · hertrouwen · oude polissen</td><td><span class="tag t-ok">zelf</span> — eigen domein!</td></tr>
+      <tr><td><b>Bedrijfsopvolging (o.a. BOR)</b></td><td>Faciliteiten en structuur bij overdracht onderneming.</td><td>Ondernemer/DGA · verkoop in zicht</td><td><span class="tag t-spec">specialist</span>; adviseur bewaakt samenhang</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ══════════ SIGNALEN ══════════ -->
+<section class="tab" id="tab-signalen">
+  <h2>Signalen &amp; doorverwijzen</h2>
+  <p class="lead">Herkennen wanneer een onderwerp aandacht vraagt — en wanneer een specialist moet worden betrokken.</p>
+  <div class="card">
+    <h3>10 signalen waarbij een lampje moet gaan branden</h3>
+    <div class="grid g5">
+      <div>🔔 Tweede huwelijk</div><div>🔔 Ondernemer</div><div>🔔 Pensioen(datum)</div><div>🔔 Verkoop onderneming</div><div>🔔 Eerste kleinkind</div>
+      <div>🔔 Verhuurde woning</div><div>🔔 Groot box 3-vermogen</div><div>🔔 Overwaarde</div><div>🔔 Kind met beperking</div><div>🔔 Emigratie</div>
+    </div>
+    <p class="small" style="margin-top:10px">Plus de 8 scan-onderwerpen: familie · vermogen · woning · pensioen · onderneming · zorg · wensen · fiscaliteit.</p>
+  </div>
+  <div class="card">
+    <h3>Signaleringstabel: wat zie je → wat doe je?</h3>
+    <table>
+      <tr><th>Wat zie je?</th><th>Waarom belangrijk?</th><th>Wat doe jij als adviseur?</th></tr>
+      <tr><td><b>Tweede huwelijk</b></td><td>Belangen van partner, kinderen en stiefkinderen kunnen uiteenlopen.</td><td>Vraag hoe de nalatenschap is geregeld en of dit nog aansluit bij de wensen.</td></tr>
+      <tr><td><b>Testament van vóór levensgebeurtenis</b></td><td>Juridisch geldig ≠ inhoudelijk passend.</td><td>Vraag wanneer het voor het laatst is beoordeeld; bespreek actualisatie.</td></tr>
+      <tr><td><b>Geen levenstestament</b></td><td>Bij wilsonbekwaamheid dreigt een maatregel via de rechter.</td><td>Leg het belang uit; verwijs naar de notaris.</td></tr>
+      <tr><td><b>Buitenlands vastgoed</b></td><td>Internationale juridische en fiscale aandachtspunten.</td><td>Herken het aspect en verwijs tijdig door.</td></tr>
+      <tr><td><b>Schenking aan één kind</b></td><td>Gevolgen voor familieverhoudingen én eigen zekerheid.</td><td>Eerst wensen en gevolgen uitvragen; daarna pas oplossingen.</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Doorverwijsmatrix: zelf, samen of specialist?</h3>
+    <table>
+      <tr><th>Situatie</th><th style="width:14%">Zelf</th><th style="width:14%">Samen</th><th style="width:16%">Specialist</th></tr>
+      <tr><td>Oud testament (signaleren &amp; agenderen)</td><td><span class="badge b-ok">✓</span></td><td></td><td></td></tr>
+      <tr><td>Tweede huwelijk</td><td></td><td><span class="badge b-warn">✓</span></td><td></td></tr>
+      <tr><td>Buitenlandse woning</td><td></td><td></td><td><span class="badge b-spec">✓</span></td></tr>
+      <tr><td>Bedrijfsopvolging</td><td></td><td></td><td><span class="badge b-spec">✓</span></td></tr>
+      <tr><td>Kind met beperking</td><td></td><td></td><td><span class="badge b-spec">✓</span></td></tr>
+      <tr><td>Groot box 3-vermogen</td><td></td><td><span class="badge b-warn">✓</span></td><td></td></tr>
+      <tr><td>Levenstestament (opstellen)</td><td></td><td></td><td><span class="badge b-spec">✓</span></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Veelgemaakte fouten</h3>
+    <ul class="clean">
+      <li>Alleen naar fiscaliteit kijken.</li>
+      <li>Een oud testament als "geregeld" beschouwen.</li>
+      <li>Geen aandacht voor het levenstestament.</li>
+      <li>Geen aandacht voor emoties en familieverhoudingen.</li>
+      <li>Te laat beginnen met het gesprek.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══════════ CASUS ══════════ -->
+<section class="tab" id="tab-casus">
+  <h2>Doorlopende praktijkcasus: Jan en Marianne van Dijk</h2>
+  <p class="lead">De rode draad van de workshop. Onthul de casus stap voor stap. Tip: laad de casus in het dossier via de voorbeeldknop op het tabblad Dossier.</p>
+  <div class="btnrow" style="margin-bottom:16px">
+    <button class="btn or" id="btnReveal">Volgende informatie onthullen →</button>
+    <button class="btn sec" id="btnResetCase">Casus opnieuw starten</button>
+  </div>
+  <div class="timeline" id="caseTimeline"></div>
+</section>
+
+<!-- ══════════ GESPREK ══════════ -->
+<section class="tab" id="tab-gesprek">
+  <h2>Het goede gesprek</h2>
+  <p class="lead">Een gevoelig onderwerp op een natuurlijke, klantgerichte manier bespreekbaar maken. Niet beginnen bij documenten, maar bij wensen.</p>
+  <div class="btnrow" style="margin:0 0 16px"><button class="btn or" onclick="printVragen()">🖨 Print gespreksvragenkaart (A4)</button></div>
+  <div id="vragenInhoud">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Vraag liever niet → vraag liever wél</h3>
+      <table>
+        <tr><th>Liever niet</th><th>Liever wél</th></tr>
+        <tr><td>"Heeft u een testament?"</td><td>"Is alles geregeld zoals u dat voor uw familie wenst?"</td></tr>
+        <tr><td>"Wilt u schenken?"</td><td>"Wie mag beslissen als u dat zelf niet meer kunt?"</td></tr>
+        <tr><td>"Zal ik uw vermogen doornemen?"</td><td>"Wat zou u uw (klein)kinderen willen meegeven — en wanneer?"</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>De ijsberg</h3>
+      <p>90% zit onder de waterspiegel. Boven water: feiten en documenten. Onder water: wensen, angsten, familieverhoudingen, loyaliteiten. Luister meer dan u praat, vraag door op emotiewoorden en vat samen vóórdat u één oplossing noemt.</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Open vragen (verkennen)</h3>
+      <ul class="clean">
+        <li>Wat wilt u bereiken voor uzelf, uw partner en de kinderen?</li>
+        <li>Wie horen er allemaal bij uw familie zoals ú die ziet?</li>
+        <li>Wat heeft u al geregeld — en wanneer is dat voor het laatst bekeken?</li>
+        <li>Welke rol speelt de woning / de onderneming in uw plannen?</li>
+      </ul>
+      <h3 style="margin-top:14px">Verdiepende vragen (onder water)</h3>
+      <ul class="clean">
+        <li>Wat maakt dat u dit juist nú wilt regelen?</li>
+        <li>Waar maakt u zich zorgen over als u aan later denkt?</li>
+        <li>Weten de kinderen van uw wensen?</li>
+        <li>Wat zou u absoluut willen voorkomen na uw overlijden?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Toetsende vragen (samenvatten)</h3>
+      <ul class="clean">
+        <li>Begrijp ik goed dat … het belangrijkste voor u is?</li>
+        <li>Stel dat u morgen iets overkomt: is dan geregeld wat u zojuist beschreef?</li>
+        <li>Zullen we afspreken dat we … vóór [datum] met de notaris bespreken?</li>
+      </ul>
+      <h3 style="margin-top:14px">Familie- en verwachtingsvragen</h3>
+      <ul class="clean">
+        <li>Verwachten de kinderen iets — en weet u dat zeker, of denkt u dat?</li>
+        <li>Zijn er verschillen tussen de kinderen die u wilt meewegen?</li>
+        <li>Wilt u uw keuzes bij leven uitleggen, of pas via het testament laten spreken?</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+  <div class="card">
+    <h3>Test uzelf: waar of niet waar?</h3>
+    <div id="quizWnw"></div>
+  </div>
+  <div class="card">
+    <h3>Kennisvraag: wanneer is een levenstestament nuttig?</h3>
+    <div class="quiz-item" id="quizLt">
+      <div>A · Alleen vanaf 75 jaar &nbsp;·&nbsp; B · Alleen bij dementie &nbsp;·&nbsp; C · Zodra iemand zijn eigen keuzes wil laten vastleggen &nbsp;·&nbsp; D · Alleen voor ondernemers</div>
+      <div class="opts"><button data-a="A">A</button><button data-a="B">B</button><button data-a="C">C</button><button data-a="D">D</button></div>
+      <div class="fb" id="fbLt"></div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  <b>Disclaimer / compliance:</b> deze tool ondersteunt uitsluitend bij het <i>signaleren, inventariseren, agenderen en regisseren</i> van generationele vermogensoverdracht. Alle output is géén juridisch, notarieel of fiscaal advies en géén concreet financieel advies in de zin van de Wft. Vrijstellingen, tarieven, erfrechtelijke gevolgen en vormgeving: notaris, estate planner of fiscalist. Gegevens worden niet online of in de browser opgeslagen; gebruik "Dossier opslaan" (.json) en de print voor vastlegging. © DFO — dienstverlening voor financiële ondernemers.
+</div>
+</main>
+<script>
+/* ═══════════ algemeen ═══════════ */
+const NVHPLOGO='data:image/png;base64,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';
+const $=id=>document.getElementById(id);
+const NF=new Intl.NumberFormat('nl-NL');
+function esc(s){return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function fmtEuroInput(inp){inp.addEventListener('input',()=>{const raw=inp.value.replace(/[^\d]/g,'');inp.value=raw?NF.format(parseInt(raw,10)):'';});}
+function eurVal(s){const v=(s||'').toString().replace(/\./g,'');return v?parseInt(v,10):0;}
+function parseD(s){return s?new Date(s+'T00:00:00'):null;}
+function fmtD(s){if(!s)return '';const p=s.split('-');return p[2]+'-'+p[1]+'-'+p[0];}
+document.querySelectorAll('.eurin').forEach(fmtEuroInput);
+document.getElementById('nav').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b===e.target));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+e.target.dataset.t));
+  window.scrollTo({top:0});
+});
+
+/* ═══════════ data ═══════════ */
+let persons=[],verm=[],ipv=[],sch=[],docs=[],wensen=[],acties=[],specs=[];
+let seq=1,vSeq=1,iSeq=1,sSeq=1,dSeq=1,wSeq=1,aSeq=1,spSeq=1;
+let editId=null,vEditId=null,iEditId=null,sEditId=null,dEditId=null,wEditId=null,aEditId=null,spEditId=null;
+const scanState={cur:0,vals:{}};
+function kop(){return{naam:$('kopNaam').value.trim(),nr:$('kopNr').value.trim(),adv:$('kopAdv').value.trim(),kantoor:$('kopKantoor').value.trim()};}
+
+/* ═══════════ export / import ═══════════ */
+function exportDossier(){
+  if(!kop().naam&&!confirm('Er is nog geen cli\u00EBntnaam ingevuld in de dossierkop (tabblad Dossier). De bestandsnaam wordt dan \u201Edossier\u201D. Toch opslaan?'))return;
+  const data={app:'RegieTool',versie:2,datum:new Date().toISOString(),
+    kop:kop(),persons,verm,ipv,sch,docs,wensen,acties,specs,
+    scan:scanState.vals,evalDatum:$('evalDatum').value,evalOms:$('evalOms').value};
+  const naam=(kop().naam||'dossier').replace(/[^a-zA-Z0-9]+/g,'_');
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='regie_dossier_'+naam+'_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();URL.revokeObjectURL(a.href);
+}
+$('impFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.app!=='RegieTool')throw new Error('Geen RegieTool-dossier');
+      persons=d.persons||[];verm=d.verm||[];ipv=d.ipv||[];sch=d.sch||[];docs=d.docs||[];
+      wensen=d.wensen||[];acties=d.acties||[];specs=d.specs||[];
+      scanState.vals=d.scan||{};scanState.cur=0;
+      const k=d.kop||{};$('kopNaam').value=k.naam||'';$('kopNr').value=k.nr||'';$('kopAdv').value=k.adv||'';$('kopKantoor').value=k.kantoor||'';
+      $('evalDatum').value=d.evalDatum||'';$('evalOms').value=d.evalOms||'';
+      seq=vSeq=iSeq=sSeq=dSeq=wSeq=aSeq=spSeq=Date.now()%100000;
+      renderAll();renderStep();
+      alert('Dossier ingeladen: '+(k.naam||'zonder naam')+(d.datum?'\nOpgeslagen op: '+new Date(d.datum).toLocaleDateString('nl-NL')+' '+new Date(d.datum).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):''));
+    }catch(err){alert('Inladen mislukt: '+err.message);}
+    e.target.value='';
+  };
+  r.readAsText(f);
+});
+function clearAll(){
+  if(!confirm('Nieuw dossier starten? Niet-opgeslagen gegevens gaan verloren.'))return;
+  persons=[];verm=[];ipv=[];sch=[];docs=[];wensen=[];acties=[];specs=[];
+  scanState.vals={};scanState.cur=0;
+  ['kopNaam','kopNr','kopAdv','kopKantoor','evalDatum','evalOms'].forEach(k=>$(k).value='');
+  renderAll();renderStep();
+}
+
+/* ═══════════ REGIE-model ═══════════ */
+const REGIE=[
+ {L:'R',nm:'Herkennen',c:'var(--ph1)',st:'Herken signalen en breng het onderwerp bespreekbaar.',
+  pts:['Zie je levens- of vermogensveranderingen?','Zijn er risico\u2019s of knelpunten zichtbaar?','Maak het onderwerp op een natuurlijke manier bespreekbaar.']},
+ {L:'E',nm:'Exploreren',c:'var(--ph2)',st:'Verken de wensen, zorgen en verwachtingen van klant en familie.',
+  pts:['Wat wil de klant bereiken?','Welke zorgen spelen er?','Wie zijn er betrokken?','Wat is belangrijk voor klant en familie? \u2192 leg vast in het Wensenregister']},
+ {L:'G',nm:'Gestructureerd overzicht',c:'var(--ph3)',st:'Breng alle relevante onderdelen in samenhang in kaart.',
+  pts:['Vermogen (box 1, 2 en 3) \u2192 tabblad Vermogen','Woning en overwaarde','Pensioen en verzekeringen \u2192 tabblad Vermogen','Onderneming','Fiscale aspecten','Wensen en doelen \u2192 tabblad Wensen','Familie- en juridische verhoudingen \u2192 tabbladen Gezin en Documenten']},
+ {L:'I',nm:'Inschakelen',c:'var(--ph4)',st:'Schakel op het juiste moment de juiste specialisten in.',
+  pts:['Welke specialist is nodig? \u2192 tabblad Regie & acties','Wat is het doel van de inschakeling?','Zorg voor goede afstemming tussen alle partijen.']},
+ {L:'E',nm:'Evalueren',c:'var(--ph5)',st:'Evalueer, bewaak en actualiseer het plan periodiek.',
+  pts:['Is het plan uitgevoerd? \u2192 actielijst','Zijn er veranderingen in situatie, wensen of wetgeving?','Plan een periodiek evaluatiemoment \u2192 agenda-afspraak (.ics)']}
+];
+const rRow=$('regieRow'),rDet=$('regieDetail');
+REGIE.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='rl';
+  d.innerHTML='<div class="big" style="color:'+p.c+'">'+p.L+'</div><div class="nm" style="color:'+p.c+'">'+(i+1)+'. '+p.nm+'</div><div class="st">'+p.st+'</div>';
+  d.onclick=()=>selPhase(i);rRow.appendChild(d);
+});
+function selPhase(i){
+  document.querySelectorAll('.rl').forEach((el,j)=>{el.classList.toggle('sel',j===i);el.style.borderColor=j===i?REGIE[j].c:'var(--line)'});
+  const p=REGIE[i];
+  rDet.style.borderLeftColor=p.c;
+  rDet.innerHTML='<h3 style="color:'+p.c+'">'+(i+1)+' \u00B7 '+p.L+' \u2014 '+p.nm+'</h3><p style="margin-bottom:8px"><b>'+p.st+'</b></p><ul class="clean">'+p.pts.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+selPhase(0);
+
+/* ═══════════ samenvattingen (koppelingen) ═══════════ */
+function gezinSamenvatting(){
+  if(!persons.length)return '';
+  const c1=persons.find(p=>p.rol==='c1'),c2=persons.find(p=>p.rol==='c2');
+  const parts=[];
+  [c1,c2].forEach(c=>{if(c){const a=ageOf(c);parts.push(c.naam+(a!==null?' ('+a+')':'')+(c.ovl?' \u2014 overleden':''));}});
+  let s=parts.join(' en ')+'. ';
+  const kids=persons.filter(p=>p.rol==='kind');
+  if(kids.length)s+='Kinderen: '+kids.map(k=>{const a=ageOf(k);return k.naam+(a!==null?' ('+a+')':'')+(isStief(k)?' \u2014 stiefkind t.o.v. '+clientName(k.kindVan==='c1'?'c2':'c1'):'');}).join(', ')+'. ';
+  const kp=persons.filter(p=>p.rol==='kindpartner');
+  if(kp.length)s+='Schoonkinderen: '+kp.map(p=>p.naam+' (partner van '+nameOf(p.ouderId)+')').join(', ')+'. ';
+  const ke=persons.filter(p=>p.rol==='kindex');
+  if(ke.length)s+='Scheiding(srisico) bij: '+ke.map(p=>nameOf(p.ouderId)).join(', ')+'. ';
+  const kk=persons.filter(p=>p.rol==='kleinkind').length;
+  if(kk)s+=kk+' kleinkind'+(kk>1?'eren':'')+'. ';
+  const akk=persons.filter(p=>p.rol==='achterkleinkind').length;
+  if(akk)s+=akk+' achterkleinkind'+(akk>1?'eren':'')+'. ';
+  const ex=persons.filter(p=>p.rol==='ex');
+  if(ex.length)s+='Ex-partner(s): '+ex.map(e=>e.naam).join(', ')+'.';
+  return s.trim();
+}
+function vermSamenvatting(){
+  if(!verm.length)return '';
+  let bez=0,schd=0;
+  const parts=verm.map(i=>{if(i.cat==='schuld'){schd+=i.w;return i.oms+' -\u20AC '+NF.format(i.w);}bez+=i.w;return i.oms+' \u20AC '+NF.format(i.w);});
+  return parts.join(' \u00B7 ')+'. Netto vermogen indicatief \u20AC '+NF.format(bez-schd)+'.';
+}
+function docsNaarScan(){
+  const test=docs.filter(d=>/testament/i.test(d.naam)&&!/levenstestament/i.test(d.naam));
+  const lev=docs.filter(d=>/levenstestament/i.test(d.naam));
+  const hv=docs.filter(d=>/huwelijkse|samenlevings/i.test(d.naam));
+  const beg=docs.filter(d=>/begunstig/i.test(d.naam));
+  const allOk=arr=>arr.length>0&&arr.every(d=>d.status==='actueel');
+  scanState.vals.j1=allOk(test);
+  scanState.vals.j2=allOk(lev);
+  scanState.vals.j3=allOk(hv);
+  scanState.vals.j4=allOk(beg);
+  renderStep();
+  alert('Overgenomen uit documentenregister:\n\u00B7 Testament actueel: '+(scanState.vals.j1?'ja':'nee')+'\n\u00B7 Levenstestament: '+(scanState.vals.j2?'ja':'nee')+'\n\u00B7 Huwelijkse voorwaarden/samenlevingscontract: '+(scanState.vals.j3?'ja':'nee')+'\n\u00B7 Begunstigingen: '+(scanState.vals.j4?'ja':'nee'));
+}
+function familieDatalist(){
+  const dl=$('familieList');
+  dl.innerHTML=persons.filter(p=>['kind','kleinkind','achterkleinkind','kindpartner','c1','c2'].includes(p.rol))
+    .map(p=>'<option value="'+esc(p.naam)+'">').join('');
+}
+
+/* ═══════════ SCAN ═══════════ */
+const SCAN=[
+ {t:'Wat wil de cli\u00EBnt bereiken?',res:'helder doel en betrokkenen in beeld',fields:[
+   {k:'doel',lbl:'Wat is het doel van de vermogensoverdracht?',tp:'ta'},
+   {k:'betrek',lbl:'Wie wil de cli\u00EBnt betrekken?',tp:'txt'},
+   {k:'wanneer',lbl:'Wanneer wil de cli\u00EBnt dit realiseren?',tp:'txt'},
+   {k:'overweging',lbl:'Wat is de achterliggende overweging?',tp:'ta'}]},
+ {t:'Wat is de huidige situatie?',res:'volledig beeld van de huidige situatie',knop2:true,fields:[
+   {k:'gezin',lbl:'Gezinssituatie',tp:'ta'},
+   {k:'samen',lbl:'Samenlevings-/huwelijkse situatie',tp:'txt'},
+   {k:'verm',lbl:'Vermogen',tp:'ta'},
+   {k:'liq',lbl:'Hoe is de liquiditeit? Wat zijn de (toekomstige) inkomens?',tp:'ta'}]},
+ {t:'Wat is de juridische situatie?',res:'inzicht in juridische positie en bescherming',knop3:true,fields:[
+   {k:'j1',lbl:'Er is een actueel testament (beoordeeld na de laatste levensgebeurtenis)',tp:'chk',flag:'inv',fl:'Testament ontbreekt of is mogelijk verouderd \u2192 actualisatie bespreken, notaris betrekken.'},
+   {k:'j2',lbl:'Er is een levenstestament',tp:'chk',flag:'inv',fl:'Geen levenstestament \u2192 risico bij wilsonbekwaamheid; verwijs naar notaris.'},
+   {k:'j3',lbl:'Huwelijkse voorwaarden / samenlevingscontract zijn bekend en actueel',tp:'chk',flag:'inv',fl:'Huwelijkse voorwaarden/samenlevingscontract onbekend of verouderd \u2192 opvragen en beoordelen.'},
+   {k:'j4',lbl:'Begunstigingen en verzekeringen zijn actueel',tp:'chk',flag:'inv',fl:'Begunstigingen/verzekeringen controleren en actualiseren.'},
+   {k:'j5',lbl:'Er is een executeur benoemd',tp:'chk',flag:'inv',fl:'Geen executeur benoemd \u2192 bespreken wie de afwikkeling gaat regisseren.'},
+   {k:'jn',lbl:'Toelichting juridische situatie',tp:'ta'}]},
+ {t:'Wat zijn de fiscale gevolgen?',res:'inzicht in de (fiscale) gevolgen en mogelijkheden',fields:[
+   {k:'f1',lbl:'Schenkbelasting: welk tarief en welke vrijstellingen spelen mogelijk?',tp:'ta'},
+   {k:'f2',lbl:'Erfbelasting: is er inzicht in wat verschuldigd zou zijn?',tp:'ta'},
+   {k:'f3',lbl:'Box 1, 2 en 3: wat is het effect van de voorgenomen overdracht?',tp:'ta'},
+   {k:'f4',lbl:'Fiscale faciliteiten: waar kan mogelijk gebruik van worden gemaakt? (ter beoordeling fiscalist)',tp:'ta'}]},
+ {t:'Welke risico\u2019s zijn er?',res:'belangrijke risico\u2019s gesignaleerd en besproken',fields:[
+   {k:'r1',lbl:'Overlijdensrisico',tp:'chk',fl:'Overlijdensrisico: gevolgen voor nabestaanden in kaart brengen.'},
+   {k:'r2',lbl:'Langstlevende-risico (inkomen/vermogen achterblijvende partner)',tp:'chk',fl:'Langstlevende-risico: liquiditeits- en inkomensanalyse langstlevende maken.'},
+   {k:'r3',lbl:'Gezondheidsrisico / (toekomstige) wilsonbekwaamheid',tp:'chk',fl:'Gezondheidsrisico: levenstestament en volmachten krijgen hoge prioriteit.'},
+   {k:'r4',lbl:'Relatie-/scheidingsrisico (bij cli\u00EBnt of kinderen)',tp:'chk',fl:'Scheidingsrisico: uitsluitingsclausule / bescherming schenkingen bespreken.'},
+   {k:'r5',lbl:'Onenigheid tussen (toekomstige) erfgenamen',tp:'chk',fl:'Risico op familieconflicten: familiegesprek organiseren, verwachtingen managen.'},
+   {k:'r6',lbl:'Ondernemingsrisico / bedrijfsopvolging',tp:'chk',fl:'Ondernemingsrisico: bedrijfsopvolging vraagt specialistische begeleiding.'},
+   {k:'r7',lbl:'Buitenlands vermogen (bijv. vakantiewoning)',tp:'chk',fl:'Buitenlands vermogen: internationaal erfrecht en fiscaliteit \u2192 specialist met internationale expertise.'},
+   {k:'r8',lbl:'Kind met beperking / bijzondere zorgsituatie',tp:'chk',fl:'Bijzondere zorgsituatie: specialistische regeling nodig (bijv. bewind, testamentaire bescherming).'}]},
+ {t:'Welke oplossingen passen?',res:'passende oplossingsrichtingen op een rij (herkennen, niet juridisch adviseren)',fields:[
+   {k:'o1',lbl:'Testament actualiseren (1e/2e trap, legaten, bewind)',tp:'chk',fl:'Oplossingsrichting: testament actualiseren \u2014 via notaris.'},
+   {k:'o2',lbl:'Schenken (eenmalig of periodiek) / schenkingsplan',tp:'chk',fl:'Oplossingsrichting: schenkstrategie beoordelen, incl. effect op eigen liquiditeit en zorgkosten.'},
+   {k:'o3',lbl:'Huwelijkse voorwaarden / partnerbescherming herzien',tp:'chk',fl:'Oplossingsrichting: huwelijkse voorwaarden / partnerbescherming \u2014 via notaris.'},
+   {k:'o4',lbl:'Levenstestament opstellen',tp:'chk',fl:'Oplossingsrichting: levenstestament \u2014 via notaris.'},
+   {k:'o5',lbl:'Verzekeringen en begunstigingen aanpassen',tp:'chk',fl:'Oplossingsrichting: verzekeringen en begunstigingen actualiseren.'},
+   {k:'o6',lbl:'Familielening / familiehypotheek als alternatief voor schenking',tp:'chk',fl:'Oplossingsrichting: familielening/-hypotheek als alternatief onderzoeken.'},
+   {k:'on',lbl:'Overige oplossingsrichtingen / notities',tp:'ta'}]},
+ {t:'Wat is de vervolgstap?',res:'concreet actieplan en duidelijke afspraken',fields:[
+   {k:'v0',lbl:'Conclusie van de scan',tp:'r3'},
+   {k:'v1',lbl:'Wat is nu de prioriteit?',tp:'ta'},
+   {k:'v2',lbl:'Welke acties moeten worden uitgezet? (leg ze ook vast in de actielijst)',tp:'ta'},
+   {k:'v3',lbl:'Welke specialisten zijn nodig? (leg ze ook vast bij Regie & acties)',tp:'txt'},
+   {k:'v4',lbl:'Hoe en wanneer evalueren we dit plan?',tp:'txt'}]}
+];
+const stepsEl=$('scanSteps'),bodyEl=$('scanBody');
+const STEPNL=['Doel','Situatie','Juridisch','Fiscaal','Risico\u2019s','Oplossingen','Vervolgstap'];
+function renderSteps(){
+  stepsEl.innerHTML='';
+  SCAN.forEach((s,i)=>{
+    const p=document.createElement('div');
+    p.className='step-pill'+(i===scanState.cur?' cur':(i<scanState.cur?' done':''));
+    p.textContent=(i+1)+'. '+STEPNL[i];
+    p.onclick=()=>{saveStep();scanState.cur=i;renderStep();};
+    stepsEl.appendChild(p);
+  });
+}
+function renderStep(){
+  renderSteps();
+  const s=SCAN[scanState.cur];
+  let h='<h3>Stap '+(scanState.cur+1)+' \u00B7 '+s.t+'</h3><p class="small" style="margin-bottom:10px">Resultaat: <b>'+s.res+'</b>.</p>';
+  if(s.knop2)h+='<div class="btnrow" style="margin:0 0 10px"><button class="btn sec mini" onclick="saveStep();scanState.vals.gezin=gezinSamenvatting();scanState.vals.verm=vermSamenvatting();renderStep()">\u21BA Overnemen uit Gezin &amp; Vermogen</button></div>';
+  if(s.knop3)h+='<div class="btnrow" style="margin:0 0 10px"><button class="btn sec mini" onclick="saveStep();docsNaarScan()">\u21BA Status overnemen uit Documentenregister</button></div>';
+  s.fields.forEach(f=>{
+    const v=scanState.vals[f.k]!==undefined?scanState.vals[f.k]:'';
+    if(f.tp==='ta') h+='<div class="q"><label>'+f.lbl+'</label><textarea data-k="'+f.k+'">'+esc(v)+'</textarea></div>';
+    else if(f.tp==='txt') h+='<div class="q"><label>'+f.lbl+'</label><input type="text" data-k="'+f.k+'" value="'+String(v).replace(/"/g,'&quot;')+'"></div>';
+    else if(f.tp==='chk') h+='<div class="q"><label class="chk"><input type="checkbox" data-k="'+f.k+'" '+(v?'checked':'')+'> <span>'+f.lbl+'</span></label></div>';
+    else if(f.tp==='r3') h+='<div class="q"><label>'+f.lbl+'</label><div class="radio3" data-k="'+f.k+'">'
+      +'<label data-v="ok" class="'+(v==='ok'?'on-ok':'')+'"><input type="radio">\u2714 Alles actueel en passend</label>'
+      +'<label data-v="warn" class="'+(v==='warn'?'on-warn':'')+'"><input type="radio">\u26A0 Aanpassingen nodig</label>'
+      +'<label data-v="spec" class="'+(v==='spec'?'on-spec':'')+'"><input type="radio">\uD83D\uDC65 Specialist inschakelen</label>'
+      +'</div></div>';
+  });
+  bodyEl.innerHTML=h;
+  bodyEl.querySelectorAll('.radio3').forEach(r=>{
+    r.querySelectorAll('label').forEach(l=>l.onclick=()=>{
+      scanState.vals[r.dataset.k]=l.dataset.v;
+      r.querySelectorAll('label').forEach(x=>x.className='');
+      l.className='on-'+l.dataset.v;
+    });
+  });
+  $('btnPrev').style.visibility=scanState.cur===0?'hidden':'visible';
+  $('btnNext').style.display=scanState.cur===SCAN.length-1?'none':'inline-block';
+  $('btnPrintScan').style.display=scanState.cur===SCAN.length-1?'inline-block':'none';
+}
+function saveStep(){
+  bodyEl.querySelectorAll('[data-k]').forEach(el=>{
+    if(el.classList&&el.classList.contains('radio3'))return;
+    if(el.type==='checkbox') scanState.vals[el.dataset.k]=el.checked;
+    else scanState.vals[el.dataset.k]=el.value;
+  });
+}
+$('btnPrev').onclick=()=>{saveStep();scanState.cur=Math.max(0,scanState.cur-1);renderStep();};
+$('btnNext').onclick=()=>{saveStep();scanState.cur=Math.min(SCAN.length-1,scanState.cur+1);renderStep();};
+$('btnPrintScan').onclick=()=>{saveStep();printScan();};
+
+/* ═══════════ GEZIN ═══════════ */
+const GENS=[
+ {key:'grootouder',t:'Grootouders',c:'var(--g0)'},
+ {key:'ouder',t:'Ouders',c:'var(--g1)'},
+ {key:'kern',t:'Cli\u00EBnten & (ex-)partners',c:'var(--g2)'},
+ {key:'kind',t:'Kinderen & hun (ex-)partners',c:'var(--g3)'},
+ {key:'kleinkind',t:'Kleinkinderen',c:'var(--g4)'},
+ {key:'achterkleinkind',t:'Achterkleinkinderen',c:'var(--g5)'}
+];
+const GENCOL={grootouder:'#17808A',ouder:'#2E7D4F',c1:'#1E3A6E',c2:'#1E3A6E',ex:'#9A3B3B',kind:'#E07B1F',kindpartner:'#E07B1F',kindex:'#9A3B3B',kleinkind:'#6B4C9F',achterkleinkind:'#9A3B6E'};
+function ageOf(p){
+  const g=parseD(p.geb);if(!g)return null;
+  const end=parseD(p.ovl)||new Date();
+  let a=end.getFullYear()-g.getFullYear();
+  const m=end.getMonth()-g.getMonth();
+  if(m<0||(m===0&&end.getDate()<g.getDate()))a--;
+  return a;
+}
+function nameOf(id){const p=persons.find(x=>x.id===id);return p?p.naam:'?';}
+function clientName(k){const p=persons.find(x=>x.rol===k);return p?p.naam:(k==='c1'?'cli\u00EBnt 1':'cli\u00EBnt 2');}
+function isStief(p){return p.rol==='kind'&&p.kindVan&&p.kindVan!=='samen'&&persons.some(x=>x.rol===(p.kindVan==='c1'?'c2':'c1'));}
+$('fRol').addEventListener('change',syncForm);
+function syncForm(){
+  const r=$('fRol').value;
+  $('wKant').style.display=['ex','ouder','grootouder'].includes(r)?'block':'none';
+  $('lKant').textContent=r==='ex'?'Ex-partner van':'Aan de kant van';
+  $('wKindVan').style.display=r==='kind'?'block':'none';
+  const needsP=['kleinkind','achterkleinkind','kindpartner','kindex'].includes(r);
+  $('wOuderP').style.display=needsP?'block':'none';
+  if(needsP){
+    const srcRol=r==='achterkleinkind'?'kleinkind':'kind';
+    const lbl={kleinkind:'Kind van (welk kind?)',achterkleinkind:'Kind van (welk kleinkind?)',kindpartner:'Partner van (welk kind?)',kindex:'Ex-partner van (welk kind?)'};
+    $('lOuderP').textContent=lbl[r];
+    const opts=persons.filter(p=>p.rol===srcRol);
+    $('fOuderP').innerHTML=opts.length?opts.map(p=>'<option value="'+p.id+'">'+esc(p.naam)+'</option>').join(''):'<option value="">\u2014 voeg eerst een '+(srcRol==='kleinkind'?'kleinkind':'kind')+' toe \u2014</option>';
+  }
+}
+syncForm();
+$('btnAdd').onclick=()=>{
+  const naam=$('fNaam').value.trim();
+  if(!naam){alert('Vul een naam in.');return;}
+  const rol=$('fRol').value;
+  if((rol==='c1'||rol==='c2')&&persons.some(p=>p.rol===rol&&p.id!==editId)){alert('Er is al een '+(rol==='c1'?'cli\u00EBnt 1':'cli\u00EBnt 2')+'. Bewerk of verwijder die eerst. Ander cli\u00EBntenpaar? Start een nieuw dossier.');return;}
+  if(['kleinkind','achterkleinkind','kindpartner','kindex'].includes(rol)&&!$('fOuderP').value){alert('Voeg eerst de persoon toe waar deze bij hoort.');return;}
+  const p={
+    id:editId||('p'+seq++),naam,rol,ges:$('fGes').value,
+    kant:['ex','ouder','grootouder'].includes(rol)?$('fKant').value:null,
+    kindVan:rol==='kind'?$('fKindVan').value:null,
+    ouderId:['kleinkind','achterkleinkind','kindpartner','kindex'].includes(rol)?$('fOuderP').value:null,
+    geb:$('fGeb').value||null,ovl:$('fOvl').value||null,not:$('fNot').value.trim()||null
+  };
+  if(editId){persons=persons.map(x=>x.id===editId?p:x);editId=null;$('btnAdd').textContent='+ Toevoegen';$('btnCancel').style.display='none';}
+  else persons.push(p);
+  ['fNaam','fGeb','fOvl','fNot'].forEach(k=>$(k).value='');$('fGes').value='x';
+  renderGezin();syncForm();
+};
+$('btnCancel').onclick=()=>{editId=null;$('btnAdd').textContent='+ Toevoegen';$('btnCancel').style.display='none';['fNaam','fGeb','fOvl','fNot'].forEach(k=>$(k).value='');};
+$('btnClearGezin').onclick=()=>{if(confirm('Alle personen wissen?')){persons=[];renderGezin();syncForm();}};
+function editP(id){
+  const p=persons.find(x=>x.id===id);if(!p)return;
+  editId=id;
+  $('fNaam').value=p.naam;$('fRol').value=p.rol;syncForm();
+  $('fGes').value=p.ges||'x';
+  if(p.kant)$('fKant').value=p.kant;
+  if(p.kindVan)$('fKindVan').value=p.kindVan;
+  if(p.ouderId)$('fOuderP').value=p.ouderId;
+  $('fGeb').value=p.geb||'';$('fOvl').value=p.ovl||'';$('fNot').value=p.not||'';
+  $('btnAdd').textContent='\u2714 Wijziging opslaan';$('btnCancel').style.display='inline-block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function delP(id){
+  const gek=persons.filter(p=>p.ouderId===id);
+  if(gek.length&&!confirm('Aan deze persoon zijn anderen gekoppeld ((ex-)partner of (achter)kleinkinderen); die verliezen hun koppeling. Toch verwijderen?'))return;
+  persons=persons.filter(p=>p.id!==id);
+  renderGezin();syncForm();
+}
+/* genogram-SVG */
+const NW=176,NH=72,HG=26,ROWGAP=78,MARG=40;
+function truncate(s,n){return s.length>n?s.slice(0,n-1)+'\u2026':s;}
+function partnersOf(kindId){
+  return persons.filter(p=>['kindpartner','kindex'].includes(p.rol)&&p.ouderId===kindId)
+    .sort((a,b)=>(a.rol==='kindex')-(b.rol==='kindex'));
+}
+function buildSVG(){
+  if(!persons.length)return null;
+  const pos={};
+  const kids=persons.filter(p=>p.rol==='kind');
+  const kkOf=id=>persons.filter(p=>p.rol==='kleinkind'&&p.ouderId===id);
+  const akkOf=id=>persons.filter(p=>p.rol==='achterkleinkind'&&p.ouderId===id);
+  const wAkk=NW+HG;
+  const wKk=k=>Math.max(NW+HG,akkOf(k.id).length*wAkk);
+  const wKind=k=>Math.max((NW+HG)*(1+partnersOf(k.id).length),kkOf(k.id).reduce((s,x)=>s+wKk(x),0));
+  const rowsUsed=[];
+  if(persons.some(p=>p.rol==='grootouder'))rowsUsed.push('g');
+  if(persons.some(p=>p.rol==='ouder'))rowsUsed.push('o');
+  if(persons.some(p=>['c1','c2','ex'].includes(p.rol)))rowsUsed.push('kern');
+  if(kids.length||persons.some(p=>['kleinkind','kindpartner','kindex'].includes(p.rol)))rowsUsed.push('k');
+  if(persons.some(p=>p.rol==='kleinkind'))rowsUsed.push('kk');
+  if(persons.some(p=>p.rol==='achterkleinkind'))rowsUsed.push('akk');
+  const rowY={};rowsUsed.forEach((r,i)=>rowY[r]=MARG+22+i*(NH+ROWGAP));
+  const c1=persons.find(p=>p.rol==='c1'),c2=persons.find(p=>p.rol==='c2');
+  const g1=kids.filter(k=>k.kindVan==='c1'),gS=kids.filter(k=>k.kindVan==='samen'),g2=kids.filter(k=>k.kindVan==='c2');
+  let cx=MARG;const span={};
+  [['g1',g1],['gS',gS],['g2',g2]].forEach(pair=>{
+    const nm=pair[0],arr=pair[1];
+    const start=cx;
+    arr.forEach(k=>{
+      const w=wKind(k);
+      const P=partnersOf(k.id);
+      const pairW=(NW+HG)*(1+P.length);
+      const startPair=cx+(w-pairW)/2;
+      pos[k.id]={x:startPair+(NW+HG)/2,row:'k'};
+      P.forEach((pp,i)=>pos[pp.id]={x:startPair+(NW+HG)*(i+1)+(NW+HG)/2,row:'k'});
+      let kx=cx+(w-kkOf(k.id).reduce((s,x)=>s+wKk(x),0))/2;
+      kkOf(k.id).forEach(kk=>{
+        const w2=wKk(kk);
+        pos[kk.id]={x:kx+w2/2,row:'kk'};
+        let ax=kx+(w2-akkOf(kk.id).length*wAkk)/2;
+        akkOf(kk.id).forEach(a=>{pos[a.id]={x:ax+wAkk/2,row:'akk'};ax+=wAkk;});
+        kx+=w2;
+      });
+      cx+=w;
+    });
+    span[nm]={start:start,end:cx,center:(start+cx)/2,has:arr.length>0};
+    if(arr.length)cx+=HG;
+  });
+  persons.filter(p=>['kindpartner','kindex'].includes(p.rol)&&!pos[p.id]).forEach(p=>{pos[p.id]={x:cx+(NW+HG)/2,row:'k'};cx+=NW+HG;});
+  persons.filter(p=>p.rol==='kleinkind'&&!pos[p.id]).forEach(kk=>{
+    const w2=wKk(kk);pos[kk.id]={x:cx+w2/2,row:'kk'};
+    let ax=cx+(w2-akkOf(kk.id).length*wAkk)/2;
+    akkOf(kk.id).forEach(a=>{pos[a.id]={x:ax+wAkk/2,row:'akk'};ax+=wAkk;});
+    cx+=w2+HG;
+  });
+  persons.filter(p=>p.rol==='achterkleinkind'&&!pos[p.id]).forEach(a=>{pos[a.id]={x:cx+wAkk/2,row:'akk'};cx+=wAkk;});
+  const CD=NW*2+90;
+  let center;
+  if(span.gS&&span.gS.has)center=span.gS.center;
+  else if(kids.length)center=(MARG+cx)/2;
+  else center=MARG+CD;
+  if(c1&&c2){pos[c1.id]={x:center-CD/2,row:'kern'};pos[c2.id]={x:center+CD/2,row:'kern'};}
+  else if(c1)pos[c1.id]={x:(span.g1&&span.g1.has)?span.g1.center:center,row:'kern'};
+  else if(c2)pos[c2.id]={x:(span.g2&&span.g2.has)?span.g2.center:center,row:'kern'};
+  const ex1=persons.filter(p=>p.rol==='ex'&&p.kant==='c1'),ex2=persons.filter(p=>p.rol==='ex'&&p.kant==='c2');
+  const c1x=c1?pos[c1.id].x:center-CD/2, c2x=c2?pos[c2.id].x:center+CD/2;
+  ex1.forEach((e,i)=>pos[e.id]={x:c1x-(NW+70)*(i+1),row:'kern'});
+  ex2.forEach((e,i)=>pos[e.id]={x:c2x+(NW+70)*(i+1),row:'kern'});
+  function spread(arr,anchor,row){arr.forEach((p,i)=>pos[p.id]={x:anchor+(i-(arr.length-1)/2)*(NW+HG-6),row:row});}
+  const oC1=persons.filter(p=>p.rol==='ouder'&&p.kant==='c1'),oC2=persons.filter(p=>p.rol==='ouder'&&p.kant==='c2');
+  spread(oC1,c1?pos[c1.id].x:center-CD/2,'o');spread(oC2,c2?pos[c2.id].x:center+CD/2,'o');
+  const gC1=persons.filter(p=>p.rol==='grootouder'&&p.kant==='c1'),gC2=persons.filter(p=>p.rol==='grootouder'&&p.kant==='c2');
+  spread(gC1,c1?pos[c1.id].x:center-CD/2,'g');spread(gC2,c2?pos[c2.id].x:center+CD/2,'g');
+  let minL=Infinity,maxR=-Infinity;
+  Object.values(pos).forEach(p=>{minL=Math.min(minL,p.x-NW/2);maxR=Math.max(maxR,p.x+NW/2);});
+  const shift=minL<MARG?MARG-minL:0;
+  Object.values(pos).forEach(p=>p.x+=shift);maxR+=shift;
+  const W=maxR+MARG;
+  const L=[];
+  const line=(x1,y1,x2,y2,st)=>L.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" '+st+'/>');
+  const SOL='stroke="#1E3A6E" stroke-width="2.5"';
+  const CON='stroke="#8CA0C4" stroke-width="2"';
+  const EXL='stroke="#9A3B3B" stroke-width="2" stroke-dasharray="6 5"';
+  const yMid=r=>rowY[r]+NH/2, yBot=r=>rowY[r]+NH, yTop=r=>rowY[r];
+  let mmX=null;
+  if(c1&&c2){line(pos[c1.id].x+NW/2,yMid('kern'),pos[c2.id].x-NW/2,yMid('kern'),SOL);mmX=(pos[c1.id].x+pos[c2.id].x)/2;}
+  function slash(mx,my){L.push('<text x="'+(mx-6)+'" y="'+(my+5)+'" fill="#9A3B3B" font-size="15" font-weight="bold" transform="rotate(-15 '+mx+' '+my+')">//</text>');}
+  function exLine(e,cid,side){
+    if(!cid||!pos[cid])return null;
+    const a=side==='l'?pos[e.id].x+NW/2:pos[cid].x+NW/2;
+    const b=side==='l'?pos[cid].x-NW/2:pos[e.id].x-NW/2;
+    line(a,yMid('kern'),b,yMid('kern'),EXL);
+    const mx=(a+b)/2;slash(mx,yMid('kern'));
+    return mx;
+  }
+  const exMid1=ex1.length&&c1?exLine(ex1[0],c1.id,'l'):null;
+  ex1.slice(1).forEach(e=>exLine(e,ex1[0].id,'l'));
+  const exMid2=ex2.length&&c2?exLine(ex2[0],c2.id,'r'):null;
+  ex2.slice(1).forEach(e=>exLine(e,ex2[0].id,'r'));
+  kids.forEach(k=>{
+    if(!pos[k.id])return;
+    let prev=k;
+    partnersOf(k.id).forEach(pp=>{
+      if(!pos[pp.id])return;
+      const a=pos[prev.id].x+NW/2,b=pos[pp.id].x-NW/2;
+      if(pp.rol==='kindpartner')line(a,yMid('k'),b,yMid('k'),SOL);
+      else{line(a,yMid('k'),b,yMid('k'),EXL);slash((a+b)/2,yMid('k'));}
+      prev=pp;
+    });
+  });
+  function bus(dropX,dropY,children,rowKey){
+    if(!children.length)return;
+    const busY=yTop(rowKey)-26;
+    const xs=children.map(c=>pos[c.id].x);
+    const lo=Math.min.apply(null,xs.concat([dropX])),hi=Math.max.apply(null,xs.concat([dropX]));
+    line(dropX,dropY,dropX,busY,CON);
+    line(lo,busY,hi,busY,CON);
+    children.forEach(c=>line(pos[c.id].x,busY,pos[c.id].x,yTop(rowKey),CON));
+  }
+  if(rowY.k!==undefined){
+    if(gS.length&&mmX!==null)bus(mmX,yMid('kern'),gS,'k');
+    else if(gS.length&&(c1||c2))bus(pos[(c1||c2).id].x,yBot('kern'),gS,'k');
+    if(g1.length){const dx=exMid1!==null?exMid1:(c1?pos[c1.id].x:null);if(dx!==null)bus(dx,exMid1!==null?yMid('kern'):yBot('kern'),g1,'k');}
+    if(g2.length){const dx=exMid2!==null?exMid2:(c2?pos[c2.id].x:null);if(dx!==null)bus(dx,exMid2!==null?yMid('kern'):yBot('kern'),g2,'k');}
+  }
+  kids.forEach(k=>{const c=kkOf(k.id);if(c.length&&rowY.kk!==undefined&&pos[k.id])bus(pos[k.id].x,yBot('k'),c,'kk');});
+  persons.filter(p=>p.rol==='kleinkind'&&pos[p.id]).forEach(kk=>{const c=akkOf(kk.id);if(c.length&&rowY.akk!==undefined)bus(pos[kk.id].x,yBot('kk'),c,'akk');});
+  function coupleDown(arr,targetX,fromRow,toRow){
+    if(!arr.length||rowY[fromRow]===undefined)return;
+    let dx;
+    if(arr.length>=2){
+      const xs=arr.map(p=>pos[p.id].x).sort((a,b)=>a-b);
+      for(let i=0;i<xs.length-1;i++)line(xs[i]+NW/2,yMid(fromRow),xs[i+1]-NW/2,yMid(fromRow),SOL);
+      dx=(xs[0]+xs[xs.length-1])/2;line(dx,yMid(fromRow),dx,yBot(fromRow),CON);
+    }else{dx=pos[arr[0].id].x;}
+    const busY=yTop(toRow)-26;
+    line(dx,yBot(fromRow),dx,busY,CON);
+    line(dx,busY,targetX,busY,CON);
+    line(targetX,busY,targetX,yTop(toRow),CON);
+  }
+  if(c1)coupleDown(oC1,pos[c1.id].x,'o','kern');
+  if(c2)coupleDown(oC2,pos[c2.id].x,'o','kern');
+  if(oC1.length)coupleDown(gC1,oC1.length>=2?(pos[oC1[0].id].x+pos[oC1[oC1.length-1].id].x)/2:pos[oC1[0].id].x,'g','o');
+  if(oC2.length)coupleDown(gC2,oC2.length>=2?(pos[oC2[0].id].x+pos[oC2[oC2.length-1].id].x)/2:pos[oC2[0].id].x,'g','o');
+  const N=[];
+  persons.forEach(p=>{
+    const pp=pos[p.id];if(!pp)return;
+    const x=pp.x-NW/2,y=rowY[pp.row];
+    const col=GENCOL[p.rol]||'#1E3A6E';
+    const dead=!!p.ovl;
+    const stief=isStief(p);
+    const isEx=p.rol==='ex'||p.rol==='kindex';
+    const border=dead?'#7a8399':(isEx?'#9A3B3B':(stief?'#6B4C9F':col));
+    const a=ageOf(p);
+    const ageTxt=a===null?'':(dead?'\u2020 op '+a+'-jarige leeftijd':a+' jaar');
+    const dTxt=(p.geb?'\u2605 '+fmtD(p.geb):'')+(p.ovl?'   \u2020 '+fmtD(p.ovl):'');
+    let sym='';
+    if(p.ges==='m')sym='<rect x="'+(x+10)+'" y="'+(y+9)+'" width="13" height="13" fill="none" stroke="'+border+'" stroke-width="1.8"/>';
+    else if(p.ges==='v')sym='<circle cx="'+(x+16.5)+'" cy="'+(y+15.5)+'" r="6.5" fill="none" stroke="'+border+'" stroke-width="1.8"/>';
+    if(dead&&sym)sym+=p.ges==='m'
+      ?'<line x1="'+(x+10)+'" y1="'+(y+9)+'" x2="'+(x+23)+'" y2="'+(y+22)+'" stroke="'+border+'" stroke-width="1.6"/><line x1="'+(x+23)+'" y1="'+(y+9)+'" x2="'+(x+10)+'" y2="'+(y+22)+'" stroke="'+border+'" stroke-width="1.6"/>'
+      :'<line x1="'+(x+11.5)+'" y1="'+(y+10.5)+'" x2="'+(x+21.5)+'" y2="'+(y+20.5)+'" stroke="'+border+'" stroke-width="1.6"/><line x1="'+(x+21.5)+'" y1="'+(y+10.5)+'" x2="'+(x+11.5)+'" y2="'+(y+20.5)+'" stroke="'+border+'" stroke-width="1.6"/>';
+    const nx=(p.ges==='m'||p.ges==='v')?x+30:x+12;
+    let rolLbl='';
+    if(p.rol==='ex')rolLbl='ex-partner van '+clientName(p.kant);
+    else if(p.rol==='kindpartner')rolLbl='partner van '+nameOf(p.ouderId);
+    else if(p.rol==='kindex')rolLbl='ex-partner van '+nameOf(p.ouderId);
+    else if(stief)rolLbl='stiefkind t.o.v. '+clientName(p.kindVan==='c1'?'c2':'c1');
+    else if(p.rol==='kind'&&p.kindVan==='samen')rolLbl='kind van beiden';
+    N.push('<g>'
+      +'<rect x="'+x+'" y="'+y+'" width="'+NW+'" height="'+NH+'" rx="10" fill="'+(dead?'#F0F1F5':'#FFFFFF')+'" stroke="'+border+'" stroke-width="2" '+(dead?'stroke-dasharray="6 4"':'')+'/>'
+      +'<rect x="'+x+'" y="'+y+'" width="'+NW+'" height="4.5" rx="2" fill="'+border+'"/>'
+      +sym
+      +'<text x="'+nx+'" y="'+(y+20)+'" font-size="12.5" font-weight="700" fill="'+(dead?'#4a5468':'#1E3A6E')+'" font-family="Segoe UI,Arial">'+(dead?'\u2020 ':'')+esc(truncate(p.naam,(p.ges&&p.ges!=='x')?17:20))+'</text>'
+      +'<text x="'+(x+12)+'" y="'+(y+37)+'" font-size="10.5" fill="#5d6b85" font-family="Segoe UI,Arial">'+dTxt+'</text>'
+      +'<text x="'+(x+12)+'" y="'+(y+52)+'" font-size="11" font-weight="700" fill="'+(dead?'#4a5468':border)+'" font-family="Segoe UI,Arial">'+ageTxt+'</text>'
+      +(rolLbl?'<text x="'+(x+12)+'" y="'+(y+65)+'" font-size="9.5" font-style="italic" fill="#5d6b85" font-family="Segoe UI,Arial">'+esc(truncate(rolLbl,30))+'</text>':'')
+      +'</g>');
+  });
+  const LBL=[];const RNL={g:'GROOTOUDERS',o:'OUDERS',kern:'CLI\u00CBNTEN &amp; (EX-)PARTNERS',k:'KINDEREN &amp; PARTNERS',kk:'KLEINKINDEREN',akk:'ACHTERKLEINKINDEREN'};
+  rowsUsed.forEach(r=>LBL.push('<text x="8" y="'+(rowY[r]-8)+'" font-size="10.5" font-weight="700" letter-spacing=".5" fill="#8CA0C4" font-family="Segoe UI,Arial">'+RNL[r]+'</text>'));
+  const H=rowY[rowsUsed[rowsUsed.length-1]]+NH+MARG;
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="font-family:Segoe UI,Arial"><rect width="'+W+'" height="'+H+'" fill="#FBFCFE"/>'+LBL.join('')+L.join('')+N.join('')+'</svg>';
+}
+$('btnSvg').onclick=()=>{
+  const svg=buildSVG();
+  if(!svg){alert('Voeg eerst personen toe.');return;}
+  const blob=new Blob([svg],{type:'image/svg+xml'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='gezinssituatie_tekening.svg';a.click();
+  URL.revokeObjectURL(a.href);
+};
+function badgesFor(p){
+  const b=[];const a=ageOf(p);
+  if(p.ovl)b.push('<span class="badge b-dead">\u2020 overleden</span>');
+  if(p.rol==='ex')b.push('<span class="badge b-ex">ex van '+esc(clientName(p.kant))+'</span>');
+  if(p.rol==='kindpartner')b.push('<span class="badge b-samen">partner van '+esc(nameOf(p.ouderId))+'</span>');
+  if(p.rol==='kindex')b.push('<span class="badge b-ex">ex van '+esc(nameOf(p.ouderId))+'</span>');
+  if(['ouder','grootouder'].includes(p.rol))b.push('<span class="badge b-side">kant '+esc(clientName(p.kant))+'</span>');
+  if(p.rol==='kind'){
+    if(p.kindVan==='samen')b.push('<span class="badge b-samen">kind van beiden</span>');
+    else{
+      b.push('<span class="badge b-side">kind van '+esc(clientName(p.kindVan))+'</span>');
+      if(isStief(p))b.push('<span class="badge b-stief">stiefkind t.o.v. '+esc(clientName(p.kindVan==='c1'?'c2':'c1'))+'</span>');
+    }
+  }
+  if((p.rol==='kleinkind'||p.rol==='achterkleinkind')&&p.ouderId)b.push('<span class="badge b-side">via '+esc(nameOf(p.ouderId))+'</span>');
+  if(!p.ovl&&a!==null&&a<18)b.push('<span class="badge b-min">minderjarig</span>');
+  return b.join('');
+}
+function cardHTML(p){
+  const a=ageOf(p);
+  let ageTxt='';
+  if(a!==null)ageTxt=p.ovl?'\u2020 op '+a+'-jarige leeftijd':a+' jaar';
+  const gs=p.ges==='m'?'\u25A2 ':p.ges==='v'?'\u25EF ':'';
+  return '<div class="pcard '+(p.ovl?'dead':'')+' '+((p.rol==='ex'||p.rol==='kindex')?'exp':'')+'">'
+    +'<div class="pact"><button title="Bewerken" onclick="editP(\''+p.id+'\')">\u270E</button><button title="Verwijderen" onclick="delP(\''+p.id+'\')">\u2715</button></div>'
+    +'<div class="nm">'+gs+esc(p.naam)+'</div>'
+    +'<div class="dt">'+(p.geb?'\u2605 '+fmtD(p.geb):'')+(p.ovl?' &nbsp;\u2020 '+fmtD(p.ovl):'')+'</div>'
+    +(ageTxt?'<div class="age" style="color:'+(p.ovl?'#4a5468':'var(--navy)')+'">'+ageTxt+'</div>':'')
+    +(p.not?'<div class="dt" style="margin-top:4px">\uD83D\uDCDD '+esc(p.not)+'</div>':'')
+    +'<div class="badges">'+badgesFor(p)+'</div>'
+  +'</div>';
+}
+function renderGezin(){
+  const board=$('board');board.innerHTML='';
+  if(persons.length){
+    GENS.forEach(g=>{
+      let list;
+      if(g.key==='kern')list=persons.filter(p=>['c1','c2','ex'].includes(p.rol)).sort((a,b)=>(a.rol==='ex')-(b.rol==='ex'));
+      else if(g.key==='kind')list=persons.filter(p=>['kind','kindpartner','kindex'].includes(p.rol)).sort((a,b)=>(a.rol!=='kind')-(b.rol!=='kind'));
+      else list=persons.filter(p=>p.rol===g.key);
+      const sec=document.createElement('div');sec.className='gen';
+      let body='';
+      if(!list.length)body='<div class="empty">Nog geen personen in deze generatie.</div>';
+      else if(g.key==='kleinkind'||g.key==='achterkleinkind'){
+        const byParent={};
+        list.forEach(p=>{(byParent[p.ouderId||'?']=byParent[p.ouderId||'?']||[]).push(p);});
+        body=Object.keys(byParent).map(pid=>'<div class="groupbox"><div class="gt">kinderen van '+esc(nameOf(pid))+'</div><div class="cards">'+byParent[pid].map(cardHTML).join('')+'</div></div>').join('');
+      }
+      else body=list.map(cardHTML).join('');
+      sec.innerHTML='<div class="gen-h" style="background:'+g.c+'"><span>'+g.t+'</span><span style="opacity:.85;font-weight:600">'+list.length+'</span></div><div class="gen-b">'+body+'</div>';
+      board.appendChild(sec);
+    });
+  }
+  const svg=buildSVG();
+  $('drawCard').style.display=svg?'block':'none';
+  if(svg)$('svgWrap').innerHTML=svg;
+  familieDatalist();
+  renderGezinSignals();renderGezinTable();
+}
+function gezinSignals(){
+  const sig=[];
+  const c1=persons.find(p=>p.rol==='c1'),c2=persons.find(p=>p.rol==='c2');
+  const kinderen=persons.filter(p=>p.rol==='kind');
+  const exen=persons.filter(p=>p.rol==='ex');
+  const stief=kinderen.filter(isStief);
+  if(stief.length)sig.push('<b>Samengesteld gezin:</b> '+stief.map(k=>esc(k.naam)).join(', ')+' '+(stief.length===1?'is stiefkind':'zijn stiefkinderen')+' \u2014 een stiefkind erft <b>niet automatisch</b> van de stiefouder. Controleer testamenten en bespreek de wensen.');
+  if(exen.length)sig.push('<b>Ex-partner(s)</b> in beeld ('+exen.map(e=>esc(e.naam)).join(', ')+'): controleer of testamenten, begunstigingen en volmachten nog actueel zijn.');
+  const kindEx=persons.filter(p=>p.rol==='kindex');
+  if(kindEx.length)sig.push('<b>Scheiding(srisico) bij kind:</b> '+kindEx.map(e=>esc(nameOf(e.ouderId))).join(', ')+' \u2014 bespreek de uitsluitingsclausule bij (voorgenomen) schenkingen.');
+  [c1,c2].forEach(c=>{
+    if(!c)return;const a=ageOf(c);
+    if(a!==null&&!c.ovl){
+      if(a>=80)sig.push('<b>'+esc(c.naam)+' is '+a+' jaar (80+):</b> levenstestament, volmachten en actualiteit van het testament hebben hoge prioriteit.');
+      else if(a>=65)sig.push('<b>'+esc(c.naam)+' is '+a+' jaar (65+):</b> agendeer levenstestament en actualiteit van het testament in de periodieke review.');
+    }
+    if(c.ovl)sig.push('<b>'+esc(c.naam)+' is overleden:</b> nalatenschapsafwikkeling begeleiden, liquiditeits- en inkomensanalyse langstlevende, financieel plan actualiseren.');
+  });
+  const minder=persons.filter(p=>!p.ovl&&ageOf(p)!==null&&ageOf(p)<18&&['kind','kleinkind','achterkleinkind'].includes(p.rol));
+  if(minder.length)sig.push('<b>Minderjarige(n)</b> ('+minder.map(m=>esc(m.naam)).join(', ')+'): denk aan voogdij, bewind en testamentaire bescherming \u2014 via de notaris.');
+  kinderen.filter(k=>k.ovl).forEach(k=>{
+    const kk=persons.filter(p=>p.rol==='kleinkind'&&p.ouderId===k.id);
+    sig.push('<b>'+esc(k.naam)+' (kind) is overleden:</b> '+(kk.length?('kleinkinderen ('+kk.map(x=>esc(x.naam)).join(', ')+') komen mogelijk via plaatsvervulling in beeld \u2014 '):'')+'toets de gevolgen bij de notaris.');
+  });
+  if(persons.some(p=>p.rol==='kleinkind'))sig.push('<b>Kleinkinderen aanwezig:</b> bespreek schenken aan kleinkinderen en de warme hand.');
+  if(persons.some(p=>p.rol==='achterkleinkind'))sig.push('<b>Vier generaties in beeld:</b> generatiesprong kan een gespreksonderwerp zijn \u2014 via estate planner.');
+  return sig;
+}
+function renderGezinSignals(){
+  const sig=gezinSignals();
+  $('sigCard').style.display=sig.length?'block':'none';
+  $('sigList').innerHTML=sig.map(s=>'<li>'+s+'</li>').join('');
+}
+const ROLNL={c1:'Cli\u00EBnt 1',c2:'Cli\u00EBnt 2 / partner',ex:'Ex-partner',ouder:'Ouder',grootouder:'Grootouder',kind:'Kind',kindpartner:'Partner van kind',kindex:'Ex-partner van kind',kleinkind:'Kleinkind',achterkleinkind:'Achterkleinkind'};
+function relTxt(p){
+  if(p.rol==='ex')return 'Ex-partner van '+clientName(p.kant);
+  if(p.rol==='kindpartner')return 'Partner van '+nameOf(p.ouderId);
+  if(p.rol==='kindex')return 'Ex-partner van '+nameOf(p.ouderId);
+  if(['ouder','grootouder'].includes(p.rol))return ROLNL[p.rol]+' \u2014 kant '+clientName(p.kant);
+  if(p.rol==='kind')return p.kindVan==='samen'?'Kind van beiden':'Kind van '+clientName(p.kindVan);
+  if(p.rol==='kleinkind'||p.rol==='achterkleinkind')return ROLNL[p.rol]+' \u2014 via '+nameOf(p.ouderId);
+  return ROLNL[p.rol];
+}
+function gezinTableRows(){
+  const order={grootouder:0,ouder:1,c1:2,c2:2,ex:2,kind:3,kindpartner:3,kindex:3,kleinkind:4,achterkleinkind:5};
+  return persons.slice().sort((a,b)=>order[a.rol]-order[b.rol]);
+}
+function renderGezinTable(){
+  $('tblCard').style.display=persons.length?'block':'none';
+  $('tbl').innerHTML='<tr><th>Naam</th><th>Relatie</th><th>Geboren</th><th>Leeftijd</th><th>Overleden</th><th>Notitie</th></tr>'+
+    gezinTableRows().map(p=>{const a=ageOf(p);return '<tr><td><b>'+esc(p.naam)+'</b></td><td>'+esc(relTxt(p))+'</td><td>'+(fmtD(p.geb)||'\u2014')+'</td><td>'+(a!==null?(p.ovl?a+' (bij overlijden)':a):'\u2014')+'</td><td>'+(p.ovl?'\u2020 '+fmtD(p.ovl):'\u2014')+'</td><td>'+(esc(p.not)||'')+'</td></tr>';}).join('');
+}
+
+/* ═══════════ VERMOGEN + INKOMEN ═══════════ */
+const VCATNL={woning:'Eigen woning',beleggingen:'Beleggingen',spaargeld:'Spaargeld',vastgoednl:'Vastgoed NL (verhuurd)',vastgoedbl:'Vastgoed buitenland',onderneming:'Onderneming / AB',overig:'Overig',schuld:'Schuld / hypotheek'};
+const EIGNL={samen:'Samen',c1:'Cli\u00EBnt 1',c2:'Cli\u00EBnt 2',anders:'Anders'};
+$('vAdd').onclick=()=>{
+  const oms=$('vOms').value.trim();
+  if(!oms){alert('Vul een omschrijving in.');return;}
+  const item={id:vEditId||('v'+vSeq++),oms:oms,cat:$('vCat').value,box:$('vBox').value,eig:$('vEig').value,w:eurVal($('vWaarde').value)};
+  if(vEditId){verm=verm.map(x=>x.id===vEditId?item:x);vEditId=null;$('vAdd').textContent='+ Toevoegen';$('vCancel').style.display='none';}
+  else verm.push(item);
+  $('vOms').value='';$('vWaarde').value='';
+  renderVerm();
+};
+$('vCancel').onclick=()=>{vEditId=null;$('vAdd').textContent='+ Toevoegen';$('vCancel').style.display='none';$('vOms').value='';$('vWaarde').value='';};
+$('vClear').onclick=()=>{if(confirm('Vermogensoverzicht wissen?')){verm=[];renderVerm();}};
+function vEditFn(id){
+  const x=verm.find(i=>i.id===id);if(!x)return;
+  vEditId=id;$('vOms').value=x.oms;$('vCat').value=x.cat;$('vBox').value=x.box;$('vEig').value=x.eig;$('vWaarde').value=x.w?NF.format(x.w):'';
+  $('vAdd').textContent='\u2714 Wijziging opslaan';$('vCancel').style.display='inline-block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function vDelFn(id){verm=verm.filter(i=>i.id!==id);renderVerm();}
+const ISOORTNL={aow:'AOW',pensioen:'Werkgeverspensioen',lijfrente:'Lijfrente',inkomen:'Inkomen arbeid/onderneming',orv:'Overlijdensrisicoverzekering',uitvaart:'Uitvaartverzekering',overig:'Overig'};
+$('iAdd').onclick=()=>{
+  const oms=$('iOms').value.trim();
+  if(!oms){alert('Vul een omschrijving in.');return;}
+  const item={id:iEditId||('i'+iSeq++),soort:$('iSoort').value,oms:oms,wie:$('iWie').value,bedrag:eurVal($('iBedrag').value),per:$('iPer').value,not:$('iNot').value.trim()||null};
+  if(iEditId){ipv=ipv.map(x=>x.id===iEditId?item:x);iEditId=null;$('iAdd').textContent='+ Toevoegen';$('iCancel').style.display='none';}
+  else ipv.push(item);
+  $('iOms').value='';$('iBedrag').value='';$('iNot').value='';
+  renderVerm();
+};
+$('iCancel').onclick=()=>{iEditId=null;$('iAdd').textContent='+ Toevoegen';$('iCancel').style.display='none';};
+$('iClear').onclick=()=>{if(confirm('Inkomen/pensioen/verzekeringen wissen?')){ipv=[];renderVerm();}};
+function iEditFn(id){
+  const x=ipv.find(i=>i.id===id);if(!x)return;
+  iEditId=id;$('iSoort').value=x.soort;$('iOms').value=x.oms;$('iWie').value=x.wie;$('iBedrag').value=x.bedrag?NF.format(x.bedrag):'';$('iPer').value=x.per;$('iNot').value=x.not||'';
+  $('iAdd').textContent='\u2714 Wijziging opslaan';$('iCancel').style.display='inline-block';
+}
+function iDelFn(id){ipv=ipv.filter(i=>i.id!==id);renderVerm();}
+function vermSignals(){
+  const sig=[];
+  if(verm.some(i=>i.cat==='vastgoedbl'))sig.push('<b>Buitenlands vastgoed:</b> internationaal erfrecht en fiscaliteit \u2014 verwijs tijdig door naar specialist met internationale expertise.');
+  if(verm.some(i=>i.cat==='onderneming'))sig.push('<b>Onderneming / AB:</b> bedrijfsopvolging en faciliteiten vragen specialistische begeleiding.');
+  if(verm.some(i=>i.cat==='vastgoednl'))sig.push('<b>Verhuurd vastgoed:</b> bespreek de rol in de nalatenschap en de fiscale positie.');
+  const box3=verm.filter(i=>i.box==='3'&&i.cat!=='schuld').reduce((s,i)=>s+i.w,0);
+  if(box3>=500000)sig.push('<b>Groot box 3-vermogen</b> (\u20AC '+NF.format(box3)+'): agendeer schenkstrategie en vermogensplanning.');
+  const woning=verm.filter(i=>i.cat==='woning').reduce((s,i)=>s+i.w,0);
+  const hyp=verm.filter(i=>i.cat==='schuld').reduce((s,i)=>s+i.w,0);
+  if(woning>0&&woning-hyp>=300000)sig.push('<b>Substanti\u00EBle overwaarde</b> (indicatief \u20AC '+NF.format(woning-hyp)+'): de woning is vaak het grootste onderdeel van de nalatenschap.');
+  if(ipv.some(i=>i.soort==='orv'))sig.push('<b>ORV aanwezig:</b> controleer de begunstiging \u2014 staat de (ex-)partner er nog juist op?');
+  if(ipv.some(i=>/ex/i.test(i.not||'')))sig.push('<b>Notitie over ex-partner bij verzekering/pensioen:</b> begunstiging direct controleren en aanpassen \u2014 dit is het eigen domein van de adviseur.');
+  return sig;
+}
+function renderVerm(){
+  $('vTblCard').style.display=verm.length?'block':'none';
+  if(verm.length){
+    let bez=0,schulden=0;const perBox={1:0,2:0,3:0},perEig={samen:0,c1:0,c2:0};
+    const rows=verm.map(i=>{
+      const val=i.cat==='schuld'?-i.w:i.w;
+      if(i.cat==='schuld')schulden+=i.w;else bez+=i.w;
+      perBox[i.box]+=val;perEig[i.eig]=(perEig[i.eig]||0)+val;
+      return '<tr><td><b>'+esc(i.oms)+'</b></td><td>'+VCATNL[i.cat]+'</td><td>Box '+i.box+'</td><td>'+EIGNL[i.eig]+'</td><td class="num">'+(i.cat==='schuld'?'-':'')+' \u20AC '+NF.format(i.w)+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn sec mini" onclick="vEditFn(\''+i.id+'\')">\u270E</button> <button class="btn sec mini" onclick="vDelFn(\''+i.id+'\')">\u2715</button></td></tr>';
+    }).join('');
+    $('vTbl').innerHTML='<tr><th>Omschrijving</th><th>Categorie</th><th>Box</th><th>Eigenaar</th><th class="num">Waarde</th><th></th></tr>'+rows
+    +'<tr class="tot"><td colspan="4">Totaal netto vermogen</td><td class="num">\u20AC '+NF.format(bez-schulden)+'</td><td></td></tr>';
+    $('vStats').innerHTML=
+      '<div class="stat"><div class="n">\u20AC '+NF.format(bez)+'</div><div class="l">Totaal bezittingen</div></div>'
+      +'<div class="stat"><div class="n">\u20AC '+NF.format(schulden)+'</div><div class="l">Totaal schulden</div></div>'
+      +'<div class="stat"><div class="n">\u20AC '+NF.format(bez-schulden)+'</div><div class="l">Netto vermogen</div></div>'
+      +'<div class="stat"><div class="n">\u20AC '+NF.format(perBox[1])+' \u00B7 \u20AC '+NF.format(perBox[2])+' \u00B7 \u20AC '+NF.format(perBox[3])+'</div><div class="l">Netto per box (1 \u00B7 2 \u00B7 3)</div></div>'
+      +'<div class="stat"><div class="n">\u20AC '+NF.format(perEig.c1||0)+' / \u20AC '+NF.format(perEig.c2||0)+' / \u20AC '+NF.format(perEig.samen||0)+'</div><div class="l">Netto per eigenaar (c1 / c2 / samen)</div></div>';
+  }
+  $('iTblCard').style.display=ipv.length?'block':'none';
+  if(ipv.length){
+    $('iTbl').innerHTML='<tr><th>Soort</th><th>Omschrijving</th><th>Van / begunstigde</th><th class="num">Bedrag</th><th>Per</th><th>Notitie</th><th></th></tr>'+
+      ipv.map(i=>'<tr><td><b>'+ISOORTNL[i.soort]+'</b></td><td>'+esc(i.oms)+'</td><td>'+(EIGNL[i.wie]||i.wie)+'</td><td class="num">\u20AC '+NF.format(i.bedrag)+'</td><td>'+(i.per==='jaar'?'per jaar':'kapitaal')+'</td><td>'+(esc(i.not)||'')+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn sec mini" onclick="iEditFn(\''+i.id+'\')">\u270E</button> <button class="btn sec mini" onclick="iDelFn(\''+i.id+'\')">\u2715</button></td></tr>').join('');
+  }
+  const sig=vermSignals();
+  $('vSigCard').style.display=sig.length?'block':'none';
+  $('vSigList').innerHTML=sig.map(s=>'<li>'+s+'</li>').join('');
+}
+
+/* ═══════════ SCHENKINGEN ═══════════ */
+const SOORTNL={jaarlijks:'Jaarlijkse vrijstelling',verhoogd:'Eenmalig verhoogde vrijstelling',belast:'Belaste schenking',papier:'Schenking op papier',lening:'Familielening'};
+$('sAdd').onclick=()=>{
+  const ontv=$('sOntv').value.trim();
+  if(!ontv){alert('Vul een ontvanger in.');return;}
+  const item={id:sEditId||('s'+sSeq++),datum:$('sDatum').value||null,status:$('sStatus').value,schenker:$('sSchenker').value,ontv:ontv,bedrag:eurVal($('sBedrag').value),soort:$('sSoort').value,uits:$('sUits').value,not:$('sNot').value,notitie:$('sNotitie').value.trim()||null};
+  if(sEditId){sch=sch.map(x=>x.id===sEditId?item:x);sEditId=null;$('sAdd').textContent='+ Toevoegen';$('sCancel').style.display='none';}
+  else sch.push(item);
+  $('sOntv').value='';$('sBedrag').value='';$('sNotitie').value='';$('sDatum').value='';
+  renderSch();
+};
+$('sCancel').onclick=()=>{sEditId=null;$('sAdd').textContent='+ Toevoegen';$('sCancel').style.display='none';};
+$('sClear').onclick=()=>{if(confirm('Schenkingsregister wissen?')){sch=[];renderSch();}};
+function sEditFn(id){
+  const x=sch.find(i=>i.id===id);if(!x)return;
+  sEditId=id;$('sDatum').value=x.datum||'';$('sStatus').value=x.status;$('sSchenker').value=x.schenker;$('sOntv').value=x.ontv;$('sBedrag').value=x.bedrag?NF.format(x.bedrag):'';$('sSoort').value=x.soort;$('sUits').value=x.uits;$('sNot').value=x.not;$('sNotitie').value=x.notitie||'';
+  $('sAdd').textContent='\u2714 Wijziging opslaan';$('sCancel').style.display='inline-block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function sDelFn(id){sch=sch.filter(i=>i.id!==id);renderSch();}
+function schTotalen(){
+  const per={};
+  sch.filter(x=>x.soort!=='lening').forEach(x=>{per[x.ontv]=(per[x.ontv]||0)+x.bedrag;});
+  return per;
+}
+function schSignals(){
+  const sig=[];
+  if(!sch.length)return sig;
+  const per=schTotalen();
+  const namen=Object.keys(per);
+  if(namen.length>=2){
+    const vals=namen.map(n=>per[n]);
+    const max=Math.max.apply(null,vals),min=Math.min.apply(null,vals);
+    if(max-min>=50000)sig.push('<b>Ongelijkheid tussen ontvangers</b> (verschil \u20AC '+NF.format(max-min)+'): bespreek hoe gelijkheid wordt bewaakt en of verrekening bij de nalatenschap gewenst is.');
+  }
+  if(namen.length===1&&per[namen[0]]>=100000)sig.push('<b>Substanti\u00EBle schenking aan \u00E9\u00E9n ontvanger</b> ('+esc(namen[0])+'): vraag naar achterliggende wensen en gevolgen voor de andere kinderen v\u00F3\u00F3rdat u over oplossingen spreekt.');
+  sch.forEach(x=>{
+    const ontvP=persons.find(p=>p.naam===x.ontv&&p.rol==='kind');
+    if(ontvP&&persons.some(p=>p.rol==='kindex'&&p.ouderId===ontvP.id)&&x.uits!=='ja')
+      sig.push('<b>Schenking aan '+esc(x.ontv)+' terwijl een scheiding(srisico) speelt en de uitsluitingsclausule niet vaststaat:</b> hoge prioriteit \u2014 via notaris regelen.');
+  });
+  if(sch.some(x=>x.uits==='nee'||x.uits==='onbekend'))sig.push('<b>Uitsluitingsclausule ontbreekt of onbekend</b> bij \u00E9\u00E9n of meer schenkingen: bij echtscheiding van de ontvanger kan de schenking in de verdeling vallen.');
+  if(sch.some(x=>x.soort==='papier'&&x.not!=='ja'))sig.push('<b>Schenking op papier zonder notari\u00EBle akte:</b> telt zonder juiste vormgeving en jaarlijkse rentebetaling niet mee \u2014 verwijs naar de notaris.');
+  if(sch.some(x=>x.soort==='lening'))sig.push('<b>Familielening in beeld:</b> leg rente, aflossing en zekerheden schriftelijk vast en bewaak zakelijke voorwaarden.');
+  const tot=sch.filter(x=>x.soort!=='lening').reduce((s,x)=>s+x.bedrag,0);
+  if(tot>=250000)sig.push('<b>Totaal geschonken/voorgenomen \u20AC '+NF.format(tot)+':</b> beoordeel het effect op eigen liquiditeit en toekomstige zorgkosten.');
+  return sig;
+}
+function renderSch(){
+  $('sTblCard').style.display=sch.length?'block':'none';
+  if(sch.length){
+    const rows=sch.slice().sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')).map(x=>'<tr>'
+      +'<td>'+(fmtD(x.datum)||'\u2014')+(x.status==='voorgenomen'?' <span class="badge b-warn">voorgenomen</span>':'')+'</td>'
+      +'<td>'+(EIGNL[x.schenker]||x.schenker)+'</td><td><b>'+esc(x.ontv)+'</b></td>'
+      +'<td class="num">\u20AC '+NF.format(x.bedrag)+'</td><td>'+SOORTNL[x.soort]+'</td>'
+      +'<td>'+(x.uits==='ja'?'<span class="badge b-ok">ja</span>':x.uits==='nee'?'<span class="badge b-miss">nee</span>':'<span class="badge b-warn">onbekend</span>')+'</td>'
+      +'<td>'+(x.not==='ja'?'<span class="badge b-ok">ja</span>':x.not==='nee'?'<span class="badge b-miss">nee</span>':'<span class="badge b-warn">onbekend</span>')+'</td>'
+      +'<td>'+(esc(x.notitie)||'')+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn sec mini" onclick="sEditFn(\''+x.id+'\')">\u270E</button> <button class="btn sec mini" onclick="sDelFn(\''+x.id+'\')">\u2715</button></td></tr>').join('');
+    const tot=sch.filter(x=>x.soort!=='lening').reduce((s,x)=>s+x.bedrag,0);
+    $('sTbl').innerHTML='<tr><th>Datum</th><th>Schenker</th><th>Ontvanger</th><th class="num">Bedrag</th><th>Soort</th><th>Uitsl.clausule</th><th>Notarieel</th><th>Notitie</th><th></th></tr>'+rows
+    +'<tr class="tot"><td colspan="3">Totaal schenkingen (excl. leningen)</td><td class="num">\u20AC '+NF.format(tot)+'</td><td colspan="5"></td></tr>';
+    const per=schTotalen();
+    $('sTotTbl').innerHTML='<tr><th>Ontvanger</th><th class="num">Totaal</th></tr>'+
+      Object.keys(per).map(n=>'<tr><td><b>'+esc(n)+'</b></td><td class="num">\u20AC '+NF.format(per[n])+'</td></tr>').join('');
+  }
+  const sig=schSignals();
+  $('sSigCard').style.display=sig.length?'block':'none';
+  $('sSigList').innerHTML=sig.map(s=>'<li>'+s+'</li>').join('');
+}
+
+/* ═══════════ DOCUMENTEN ═══════════ */
+const DSTATNL={actueel:'<span class="badge b-ok">\u2714 actueel</span>',aandacht:'<span class="badge b-warn">\u26A0 actualisatie nodig</span>',ontbreekt:'<span class="badge b-miss">\u2718 ontbreekt</span>',onbekend:'<span class="badge b-navy">? onbekend</span>'};
+const DSTATTXT={actueel:'\u2714 actueel',aandacht:'\u26A0 actualisatie nodig',ontbreekt:'\u2718 ontbreekt',onbekend:'? onbekend'};
+$('dAdd').onclick=()=>{
+  const naam=$('dNaam').value.trim();
+  if(!naam){alert('Vul een documentnaam in.');return;}
+  const item={id:dEditId||('d'+dSeq++),naam:naam,status:$('dStatus').value,datum:$('dDatum').value||null,beoord:$('dBeoord').value||null,plaats:$('dPlaats').value.trim()||null,not:$('dNot').value.trim()||null};
+  if(dEditId){docs=docs.map(x=>x.id===dEditId?item:x);dEditId=null;$('dAdd').textContent='+ Toevoegen';$('dCancel').style.display='none';}
+  else docs.push(item);
+  $('dNaam').value='';$('dDatum').value='';$('dBeoord').value='';$('dPlaats').value='';$('dNot').value='';
+  renderDocs();
+};
+$('dCancel').onclick=()=>{dEditId=null;$('dAdd').textContent='+ Toevoegen';$('dCancel').style.display='none';};
+$('dClear').onclick=()=>{if(confirm('Documentenregister wissen?')){docs=[];renderDocs();}};
+$('dPreset').onclick=()=>{
+  const set=['Testament cli\u00EBnt 1','Testament cli\u00EBnt 2','Levenstestament cli\u00EBnt 1','Levenstestament cli\u00EBnt 2','Huwelijkse voorwaarden / samenlevingscontract','Schenkingsakte(n)','Volmacht(en)','Begunstigingen verzekeringen & pensioen','Ondernemingsdocumenten (statuten, aandeelhoudersovereenkomst)'];
+  set.forEach(n=>{if(!docs.some(d=>d.naam===n))docs.push({id:'d'+dSeq++,naam:n,status:'onbekend',datum:null,beoord:null,plaats:null,not:null});});
+  renderDocs();
+};
+function dEditFn(id){
+  const x=docs.find(i=>i.id===id);if(!x)return;
+  dEditId=id;$('dNaam').value=x.naam;$('dStatus').value=x.status;$('dDatum').value=x.datum||'';$('dBeoord').value=x.beoord||'';$('dPlaats').value=x.plaats||'';$('dNot').value=x.not||'';
+  $('dAdd').textContent='\u2714 Wijziging opslaan';$('dCancel').style.display='inline-block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function dDelFn(id){docs=docs.filter(i=>i.id!==id);renderDocs();}
+function docSignals(){
+  const sig=[];const now=new Date();
+  docs.forEach(d=>{
+    const isTest=/(^|\s)testament/i.test(d.naam)&&!/levenstestament/i.test(d.naam);
+    const isLev=/levenstestament/i.test(d.naam);
+    if(d.status==='ontbreekt'&&isLev)sig.push('<b>'+esc(d.naam)+' ontbreekt:</b> bij wilsonbekwaamheid dreigt een beschermingsmaatregel via de rechter \u2014 verwijs naar de notaris.');
+    else if(d.status==='ontbreekt')sig.push('<b>'+esc(d.naam)+' ontbreekt:</b> bespreek of dit document nodig is en verwijs zo nodig door.');
+    if(d.status==='aandacht')sig.push('<b>'+esc(d.naam)+':</b> actualisatie nodig \u2014 plan een afspraak met de specialist.');
+    if(isTest&&d.datum){
+      const jr=now.getFullYear()-parseD(d.datum).getFullYear();
+      if(jr>=5)sig.push('<b>'+esc(d.naam)+' is '+jr+' jaar oud</b> ('+fmtD(d.datum)+'): geldig \u2260 passend \u2014 vraag wanneer het voor het laatst is beoordeeld.');
+    }
+    if(d.status==='onbekend')sig.push('<b>'+esc(d.naam)+':</b> status onbekend \u2014 opvragen en beoordelen.');
+  });
+  return sig;
+}
+function renderDocs(){
+  $('dTblCard').style.display=docs.length?'block':'none';
+  if(docs.length){
+    $('dTbl').innerHTML='<tr><th>Document</th><th>Status</th><th>Datum</th><th>Laatst beoordeeld</th><th>Bewaarplaats</th><th>Notitie</th><th></th></tr>'+
+      docs.map(d=>'<tr><td><b>'+esc(d.naam)+'</b></td><td>'+DSTATNL[d.status]+'</td><td>'+(fmtD(d.datum)||'\u2014')+'</td><td>'+(fmtD(d.beoord)||'\u2014')+'</td><td>'+(esc(d.plaats)||'\u2014')+'</td><td>'+(esc(d.not)||'')+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn sec mini" onclick="dEditFn(\''+d.id+'\')">\u270E</button> <button class="btn sec mini" onclick="dDelFn(\''+d.id+'\')">\u2715</button></td></tr>').join('');
+  }
+  const sig=docSignals();
+  $('dSigCard').style.display=sig.length?'block':'none';
+  $('dSigList').innerHTML=sig.map(s=>'<li>'+s+'</li>').join('');
+}
+
+/* ═══════════ WENSEN ═══════════ */
+const WSTATNL={nog:'<span class="badge b-warn">nog te bespreken</span>',besproken:'<span class="badge b-navy">besproken met cli\u00EBnt(en)</span>',familie:'<span class="badge b-navy">besproken met familie</span>',vastgelegd:'<span class="badge b-ok">vastgelegd</span>'};
+const WSTATTXT={nog:'nog te bespreken',besproken:'besproken met cli\u00EBnt(en)',familie:'besproken met familie',vastgelegd:'vastgelegd'};
+const WINSTRNL={nader:'Nader te bepalen (specialist)',testament:'Testament / legaat',schenking:'Schenking / schenkingsplan',levenstestament:'Levenstestament',hv:'Huwelijkse voorwaarden',begunstiging:'Begunstiging',overig:'Overig'};
+$('wAdd').onclick=()=>{
+  const wens=$('wWens').value.trim();
+  if(!wens){alert('Vul een wens in.');return;}
+  const item={id:wEditId||('w'+wSeq++),wens:wens,wie:$('wWie').value.trim()||null,status:$('wStatus').value,instr:$('wInstr').value,not:$('wNotitie').value.trim()||null};
+  if(wEditId){wensen=wensen.map(x=>x.id===wEditId?item:x);wEditId=null;$('wAdd').textContent='+ Toevoegen';$('wCancel').style.display='none';}
+  else wensen.push(item);
+  $('wWens').value='';$('wWie').value='';$('wNotitie').value='';
+  renderWensen();
+};
+$('wCancel').onclick=()=>{wEditId=null;$('wAdd').textContent='+ Toevoegen';$('wCancel').style.display='none';};
+$('wClear').onclick=()=>{if(confirm('Wensenregister wissen?')){wensen=[];renderWensen();}};
+function wEditFn(id){
+  const x=wensen.find(i=>i.id===id);if(!x)return;
+  wEditId=id;$('wWens').value=x.wens;$('wWie').value=x.wie||'';$('wStatus').value=x.status;$('wInstr').value=x.instr;$('wNotitie').value=x.not||'';
+  $('wAdd').textContent='\u2714 Wijziging opslaan';$('wCancel').style.display='inline-block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function wDelFn(id){wensen=wensen.filter(i=>i.id!==id);renderWensen();}
+function wensSignals(){
+  const sig=[];
+  wensen.forEach(w=>{
+    if(w.status!=='vastgelegd')sig.push('<b>Wens "'+esc(w.wens)+'" is nog niet vastgelegd</b> ('+WSTATTXT[w.status]+'): een uitgesproken wens bestaat juridisch niet \u2014 plan de vervolgstap ('+WINSTRNL[w.instr]+').');
+    const wieP=persons.find(p=>p.naam===w.wie);
+    if(wieP&&isStief(wieP)&&w.status!=='vastgelegd')sig.push('<b>Wens voor stiefkind '+esc(w.wie)+':</b> zonder testament/legaat erft een stiefkind niets \u2014 notaris betrekken heeft prioriteit.');
+    if((w.status==='besproken'||w.status==='nog')&&persons.filter(p=>p.rol==='kind').length>1)sig.push('<b>Wens "'+esc(w.wens)+'" is nog niet met de familie besproken:</b> overweeg een familiegesprek om latere conflicten te voorkomen.');
+  });
+  return Array.from(new Set(sig));
+}
+function renderWensen(){
+  $('wTblCard').style.display=wensen.length?'block':'none';
+  if(wensen.length){
+    $('wTbl').innerHTML='<tr><th>Wens</th><th>Betrokkene(n)</th><th>Status</th><th>Instrument (indicatie)</th><th>Notitie</th><th></th></tr>'+
+      wensen.map(w=>'<tr><td><b>'+esc(w.wens)+'</b></td><td>'+(esc(w.wie)||'\u2014')+'</td><td>'+WSTATNL[w.status]+'</td><td>'+WINSTRNL[w.instr]+'</td><td>'+(esc(w.not)||'')+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn sec mini" onclick="wEditFn(\''+w.id+'\')">\u270E</button> <button class="btn sec mini" onclick="wDelFn(\''+w.id+'\')">\u2715</button></td></tr>').join('');
+  }
+  const sig=wensSignals();
+  $('wSigCard').style.display=sig.length?'block':'none';
+  $('wSigList').innerHTML=sig.map(s=>'<li>'+s+'</li>').join('');
+}
+
+/* ═══════════ ACTIES & SPECIALISTEN ═══════════ */
+const ASTATNL={open:'<span class="badge b-warn">open</span>',bezig:'<span class="badge b-navy">in behandeling</span>',afgerond:'<span class="badge b-ok">afgerond</span>'};
+const ASTATTXT={open:'open',bezig:'in behandeling',afgerond:'afgerond'};
+$('aAdd').onclick=()=>{
+  const actie=$('aActie').value.trim();
+  if(!actie){alert('Vul een actie in.');return;}
+  const item={id:aEditId||('a'+aSeq++),actie:actie,eig:$('aEig').value,deadline:$('aDeadline').value||null,status:$('aStatus').value,not:$('aNot').value.trim()||null};
+  if(aEditId){acties=acties.map(x=>x.id===aEditId?item:x);aEditId=null;$('aAdd').textContent='+ Toevoegen';$('aCancel').style.display='none';}
+  else acties.push(item);
+  $('aActie').value='';$('aDeadline').value='';$('aNot').value='';
+  renderActies();
+};
+$('aCancel').onclick=()=>{aEditId=null;$('aAdd').textContent='+ Toevoegen';$('aCancel').style.display='none';};
+$('aClear').onclick=()=>{if(confirm('Actielijst wissen?')){acties=[];renderActies();}};
+function aEditFn(id){
+  const x=acties.find(i=>i.id===id);if(!x)return;
+  aEditId=id;$('aActie').value=x.actie;$('aEig').value=x.eig;$('aDeadline').value=x.deadline||'';$('aStatus').value=x.status;$('aNot').value=x.not||'';
+  $('aAdd').textContent='\u2714 Wijziging opslaan';$('aCancel').style.display='inline-block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function aDelFn(id){acties=acties.filter(i=>i.id!==id);renderActies();}
+$('spAdd').onclick=()=>{
+  const naam=$('spNaam').value.trim();
+  if(!naam&&!$('spOpdracht').value.trim()){alert('Vul minimaal een naam of opdracht in.');return;}
+  const item={id:spEditId||('sp'+spSeq++),rol:$('spRol').value,naam:naam,contact:$('spContact').value.trim()||null,opdracht:$('spOpdracht').value.trim()||null,status:$('spStatus').value};
+  if(spEditId){specs=specs.map(x=>x.id===spEditId?item:x);spEditId=null;$('spAdd').textContent='+ Toevoegen';$('spCancel').style.display='none';}
+  else specs.push(item);
+  $('spNaam').value='';$('spContact').value='';$('spOpdracht').value='';
+  renderActies();
+};
+$('spCancel').onclick=()=>{spEditId=null;$('spAdd').textContent='+ Toevoegen';$('spCancel').style.display='none';};
+$('spClear').onclick=()=>{if(confirm('Specialistenregister wissen?')){specs=[];renderActies();}};
+function spEditFn(id){
+  const x=specs.find(i=>i.id===id);if(!x)return;
+  spEditId=id;$('spRol').value=x.rol;$('spNaam').value=x.naam||'';$('spContact').value=x.contact||'';$('spOpdracht').value=x.opdracht||'';$('spStatus').value=x.status;
+  $('spAdd').textContent='\u2714 Wijziging opslaan';$('spCancel').style.display='inline-block';
+}
+function spDelFn(id){specs=specs.filter(i=>i.id!==id);renderActies();}
+function actieSignals(){
+  const sig=[];const now=new Date().toISOString().slice(0,10);
+  acties.filter(a=>a.status!=='afgerond'&&a.deadline&&a.deadline<now).forEach(a=>
+    sig.push('<b>Deadline verstreken:</b> "'+esc(a.actie)+'" ('+esc(a.eig)+', deadline '+fmtD(a.deadline)+') \u2014 opvolgen of herplannen.'));
+  specs.filter(s=>s.status==='te benaderen').forEach(s=>
+    sig.push('<b>Specialist nog te benaderen:</b> '+esc(s.rol)+(s.naam?' '+esc(s.naam):'')+(s.opdracht?' \u2014 opdracht: '+esc(s.opdracht):'')+'.'));
+  if(!$('evalDatum').value&&(acties.length||wensen.length))sig.push('<b>Geen evaluatiedatum gepland</b> terwijl er acties of wensen openstaan: plan het evaluatiemoment en zet het in de agenda (.ics).');
+  return sig;
+}
+function renderActies(){
+  $('aTblCard').style.display=acties.length?'block':'none';
+  const now=new Date().toISOString().slice(0,10);
+  if(acties.length){
+    $('aTbl').innerHTML='<tr><th>Actie</th><th>Eigenaar</th><th>Deadline</th><th>Status</th><th>Notitie</th><th></th></tr>'+
+      acties.map(a=>{
+        const late=a.status!=='afgerond'&&a.deadline&&a.deadline<now;
+        return '<tr><td><b>'+esc(a.actie)+'</b></td><td>'+esc(a.eig)+'</td>'
+        +'<td>'+(a.deadline?(late?'<span class="badge b-miss">'+fmtD(a.deadline)+' \u2757</span>':fmtD(a.deadline)):'\u2014')+'</td>'
+        +'<td>'+ASTATNL[a.status]+'</td><td>'+(esc(a.not)||'')+'</td>'
+        +'<td style="white-space:nowrap"><button class="btn sec mini" onclick="aEditFn(\''+a.id+'\')">\u270E</button> <button class="btn sec mini" onclick="aDelFn(\''+a.id+'\')">\u2715</button></td></tr>';
+      }).join('');
+  }
+  $('spTblCard').style.display=specs.length?'block':'none';
+  if(specs.length){
+    $('spTbl').innerHTML='<tr><th>Rol</th><th>Naam</th><th>Kantoor / contact</th><th>Opdracht</th><th>Status</th><th></th></tr>'+
+      specs.map(s=>'<tr><td><b>'+esc(s.rol)+'</b></td><td>'+(esc(s.naam)||'\u2014')+'</td><td>'+(esc(s.contact)||'\u2014')+'</td><td>'+(esc(s.opdracht)||'\u2014')+'</td><td>'+esc(s.status)+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn sec mini" onclick="spEditFn(\''+s.id+'\')">\u270E</button> <button class="btn sec mini" onclick="spDelFn(\''+s.id+'\')">\u2715</button></td></tr>').join('');
+  }
+  const sig=actieSignals();
+  $('aSigCard').style.display=sig.length?'block':'none';
+  $('aSigList').innerHTML=sig.map(s=>'<li>'+s+'</li>').join('');
+}
+function downloadIcs(){
+  const d=$('evalDatum').value;
+  if(!d){alert('Vul eerst een evaluatiedatum in.');return;}
+  const k=kop();
+  const dt=d.replace(/-/g,'');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const oms=($('evalOms').value||'Evaluatie regieplan generationele vermogensoverdracht').replace(/[\n;,]/g,' ');
+  const ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//RegieTool//NL\r\nBEGIN:VEVENT\r\nUID:regietool-'+Date.now()+'@dfo\r\nDTSTAMP:'+stamp+'\r\nDTSTART;VALUE=DATE:'+dt+'\r\nSUMMARY:Evaluatie dossier '+(k.naam||'vermogensoverdracht')+'\r\nDESCRIPTION:'+oms+'\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+  const blob=new Blob([ics],{type:'text/calendar'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='evaluatie_'+dt+'.ics';a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ═══════════ CASUS ═══════════ */
+const CASE=[
+ {t:'Moment 1 · Kennismaking',
+  body:'<p><b>Jan (72) en Marianne (69) van Dijk</b>, gehuwd in 2012 (tweede huwelijk voor beiden, huwelijkse voorwaarden). Kinderen: <b>Peter (43)</b> en <b>Sophie (40)</b> uit Jans eerste huwelijk, <b>Linda (38)</b> — dochter van Marianne, stiefdochter van Jan. Vijf kleinkinderen. Vermogen \u00B1 \u20AC 2,6 mln: hypotheekvrije woning \u20AC 1.250.000, beleggingen \u20AC 750.000, spaargeld \u20AC 180.000. Testamenten uit <b>2004</b>, geen levenstestament, geen executeur.</p>',
+  uitw:'<ul class="clean"><li>Testamenten van v\u00F3\u00F3r het huwelijk (2012) \u2014 vrijwel zeker niet passend.</li><li>Samengesteld gezin: Linda erft als stiefkind niet automatisch van Jan.</li><li>Geen levenstestament op 72- en 69-jarige leeftijd.</li><li>Geen executeur in een complexe familie.</li><li>Groot vermogen, grotendeels in stenen: liquiditeitsvraag bij overlijden.</li></ul>'},
+ {t:'Moment 2 · Nieuwe informatie: gezondheid',
+  body:'<p>Marianne vertelt terloops dat Jan <b>steeds vaker dingen vergeet</b>. De huisarts spreekt van beginnende geheugenklachten; nader onderzoek volgt.</p>',
+  uitw:'<ul class="clean"><li>Levenstestament krijgt topprioriteit \u2014 kan alleen zolang Jan wilsbekwaam is.</li><li>Zonder levenstestament dreigt bewind via de rechter: minder regie, vertraging, kosten.</li><li>Ook het testament actualiseren kan straks niet meer.</li><li>Adviseur: niet afwachten, deze week de notaris laten inschakelen.</li></ul>'},
+ {t:'Moment 3 · Nieuwe informatie: schenkingswens',
+  body:'<p>Jan wil <b>\u20AC 300.000 aan Peter</b> schenken voor de aankoop van een woning. Peter ligt in <b>echtscheiding</b>.</p>',
+  uitw:'<ul class="clean"><li>Eerst vragen, dan oplossingen: waarom Peter, hoe kijken Sophie en Linda ernaar?</li><li>Uitsluitingsclausule essentieel gezien de scheiding.</li><li>Timing: schenken tijdens de scheidingsprocedure kan de verdeling be\u00EFnvloeden \u2014 notaris/advocaat betrekken.</li><li>Alternatief bespreken: familielening.</li><li>Effect op eigen liquiditeit en gelijkheid tussen de kinderen.</li></ul>'},
+ {t:'Moment 4 · Nieuwe informatie: de Franse woning',
+  body:'<p>Marianne blijkt een <b>vakantiewoning in Frankrijk</b> (\u20AC 420.000) te bezitten. Zij wil dat deze later <b>naar Linda</b> gaat. De andere kinderen weten van niets.</p>',
+  uitw:'<ul class="clean"><li>Buitenlands vastgoed: internationaal erfrecht en Franse fiscaliteit \u2014 specialist nodig.</li><li>Linda is stiefkind van Jan: zonder testament/legaat geen aanspraak.</li><li>Wens is niet gedeeld met de familie: conflictrisico \u2014 familiegesprek.</li><li>Wens vastleggen: legaat in het testament van Marianne.</li></ul>'},
+ {t:'Moment 5 · Finale: Jan overlijdt',
+  body:'<p>Twee jaar later overlijdt Jan. <b>Maak het regieplan:</b> wat had geregeld moeten zijn, wat moet n\u00FA gebeuren, wie doet wat?</p>',
+  uitw:'<ul class="clean"><li>Direct: nalatenschap in kaart, testament 2004 opvragen, verklaring van erfrecht.</li><li>Liquiditeit en inkomen Marianne analyseren (woning \u20AC 1,25 mln, erfbelasting kinderen).</li><li>Positie Peter (schenking gedaan?), Sophie en Linda (stiefkind!) toetsen bij de notaris.</li><li>Adviseur = regisseur: aanspreekpunt, overzicht, specialisten aansturen, familie informeren.</li><li>Les: alles wat bij moment 1\u20134 was gesignaleerd maar niet geregeld, komt nu terug \u2014 duurder en pijnlijker.</li></ul>'}
+];
+let caseIdx=0;
+function renderCase(){
+  const el=$('caseTimeline');
+  el.innerHTML=CASE.map((m,i)=>{
+    const open=i<=caseIdx;
+    return '<div class="card moment '+(open?'':'locked')+'">'
+      +'<h3>'+m.t+'</h3>'
+      +(open?m.body+'<details class="uitw"><summary>Docentuitwerking / signalen</summary><div class="inner">'+m.uitw+'</div></details>'
+            :'<p class="locked-body">Nog niet onthuld \u2014 klik op "Volgende informatie onthullen".</p>')
+      +'</div>';
+  }).join('');
+  $('btnReveal').style.display=caseIdx>=CASE.length-1?'none':'inline-block';
+}
+$('btnReveal').onclick=()=>{caseIdx=Math.min(CASE.length-1,caseIdx+1);renderCase();};
+$('btnResetCase').onclick=()=>{caseIdx=0;renderCase();};
+
+/* ═══════════ QUIZZEN ═══════════ */
+const WNW=[
+ {s:'Een stiefkind erft automatisch van de stiefouder.',fb:'Niet waar \u2014 alleen via testament (of adoptie). Denk aan Linda in de casus.'},
+ {s:'Een testament hoeft nooit aangepast te worden.',fb:'Niet waar \u2014 juridisch geldig \u2260 inhoudelijk passend. Ieder testament heeft een houdbaarheidsdatum: de eerstvolgende levensgebeurtenis.'},
+ {s:'Een levenstestament werkt ook na overlijden.',fb:'Niet waar \u2014 het levenstestament eindigt bij overlijden; daarna neemt het testament het over.'},
+ {s:'Een executeur kan alleen een kind zijn.',fb:'Niet waar \u2014 ook de partner of een professional; dat kan juist rust brengen in een samengesteld gezin.'},
+ {s:'Schenken is altijd voordeliger dan erven.',fb:'Niet waar \u2014 kijk verder dan belasting: liquiditeit, zorgkosten en familieverhoudingen wegen mee.'}
+];
+$('quizWnw').innerHTML=WNW.map((q,i)=>'<div class="quiz-item"><div><b>'+(i+1)+'.</b> '+q.s+'</div>'
+  +'<div class="opts"><button data-i="'+i+'" data-a="waar">Waar</button><button data-i="'+i+'" data-a="nietwaar">Niet waar</button></div>'
+  +'<div class="fb" id="fbW'+i+'"></div></div>').join('');
+$('quizWnw').addEventListener('click',e=>{
+  if(!e.target.dataset.a)return;
+  const i=e.target.dataset.i,goed=e.target.dataset.a==='nietwaar';
+  const fb=$('fbW'+i);
+  fb.className='fb '+(goed?'good':'bad');
+  fb.innerHTML=(goed?'\u2705 Juist. ':'\u274C Toch niet. ')+WNW[i].fb;
+});
+$('quizLt').querySelector('.opts').addEventListener('click',e=>{
+  if(!e.target.dataset.a)return;
+  const fb=$('fbLt');const goed=e.target.dataset.a==='C';
+  fb.className='fb '+(goed?'good':'bad');
+  fb.innerHTML=(goed?'\u2705 Juist: C. ':'\u274C Het juiste antwoord is C. ')+'Een levenstestament is nuttig zodra iemand zijn eigen keuzes wil laten vastleggen \u2014 niet pas vanaf een leeftijd of diagnose. Sterker: het kan all\u00E9\u00E9n zolang iemand volledig wilsbekwaam is.';
+});
+
+/* ═══════════ PRINTS ═══════════ */
+const PRINTCSS='body{font-family:Segoe UI,Arial,sans-serif;color:#26324a;font-size:12.5px;line-height:1.5;margin:0;padding:12mm 14mm}'
++'h1{color:#1E3A6E;font-size:19px;margin:0 0 2px}'
++'.meta{color:#5d6b85;font-size:11px;margin-bottom:4px}'
++'.kop{border-bottom:2.5px solid #E8940F;padding-bottom:8px;margin-bottom:14px}'
++'h2{color:#1E3A6E;font-size:14.5px;margin:16px 0 6px;border-bottom:1.5px solid #DDE4EF;padding-bottom:3px}'
++'table{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0 8px}'
++'th{background:#EDF1F8;color:#1E3A6E;text-align:left;padding:5px 7px;border:1px solid #DDE4EF}'
++'td{padding:5px 7px;border:1px solid #DDE4EF;vertical-align:top}'
++'td.num,th.num{text-align:right;white-space:nowrap}'
++'tr.tot td{font-weight:800;background:#F3F6FB}'
++'ul{margin:4px 0 8px;padding-left:18px}li{margin-bottom:3px}'
++'.concl{border-left:4px solid #E8940F;background:#FDF3E0;padding:8px 12px;margin:8px 0;font-size:12px}'
++'.svgbox{margin:6px 0}.svgbox svg{max-width:100%;height:auto}'
++'.disc{font-size:10px;color:#5d6b85;border-top:1px solid #DDE4EF;margin-top:16px;padding-top:8px}'
++'.tag{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:10px;margin-right:3px}'
++'.t-ok{background:#E3F1E8;color:#2E7D4F}.t-warn{background:#FBEEDC;color:#C77700}.t-spec{background:#EEE8F7;color:#6B4C9F}'
++'.badge{font-size:10px;font-weight:700;padding:1px 7px;border-radius:12px}'
++'.b-ok{background:#E3F1E8;color:#2E7D4F}.b-warn{background:#FBEEDC;color:#C77700}.b-miss{background:#F7E3E3;color:#9A3B3B}.b-navy{background:#E4EAF6;color:#1E3A6E}.b-ex{background:#F7E3E3;color:#9A3B3B}.b-stief{background:#EEE8F7;color:#6B4C9F}.b-dead{background:#E3E6EC;color:#4a5468}.b-min{background:#FBEEDC;color:#C77700}.b-side{background:#E4EAF6;color:#1E3A6E}.b-samen{background:#E3F1E8;color:#2E7D4F}'
++'h3{color:#1E3A6E;font-size:12.5px;margin:10px 0 4px}'
++'@page{size:A4;margin:10mm}@media print{body{padding:0}}';
+const PRINTDISC='<div class="disc"><b>Disclaimer:</b> dit overzicht ondersteunt het signaleren, agenderen en regisseren van generationele vermogensoverdracht en is g\u00E9\u00E9n juridisch, notarieel of fiscaal advies (Wft). Vormgeving, tarieven en vrijstellingen: notaris, estate planner of fiscalist. \u00A9 DFO \u2014 dienstverlening voor financi\u00EBle ondernemers.</div>';
+function kopMeta(){
+  const k=kop();
+  const parts=[];
+  if(k.naam)parts.push('Cli\u00EBnt(en): <b>'+esc(k.naam)+'</b>');
+  if(k.nr)parts.push('Dossier: '+esc(k.nr));
+  if(k.adv)parts.push('Adviseur: '+esc(k.adv));
+  if(k.kantoor)parts.push(esc(k.kantoor));
+  parts.push('Datum: '+new Date().toLocaleDateString('nl-NL'));
+  return '<div class="meta">'+parts.join(' &nbsp;\u00B7&nbsp; ')+'</div>';
+}
+function openPrint(title,body){
+  const w=window.open('','_blank');
+  w.document.write('<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>'+title+'</title><style>'+PRINTCSS+'</style></head><body>'
+    +'<div class="kop" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1>'+title+'</h1>'+kopMeta()+'</div><img src="'+NVHPLOGO+'" alt="DFO" style="height:88px;flex-shrink:0"></div>'+body+PRINTDISC
+    +'<scr'+'ipt>window.onload=()=>window.print()<\/scr'+'ipt></body></html>');
+  w.document.close();
+}
+function printKist(){openPrint('Gereedschapskist \u00B7 instrumenten op hoofdlijnen',$('kistInhoud').innerHTML);}
+function printVragen(){openPrint('Gespreksvragenkaart \u00B7 het goede gesprek',$('vragenInhoud').innerHTML);}
+function printScan(){
+  const v=scanState.vals;
+  const val=k=>esc(v[k]||'');
+  const chk=k=>v[k]===true;
+  let flags=[];
+  SCAN.forEach(s=>s.fields.forEach(f=>{
+    if(f.tp!=='chk'||!f.fl)return;
+    const on=f.flag==='inv'?!chk(f.k):chk(f.k);
+    if(on)flags.push(f.fl);
+  }));
+  const concl=v.v0==='ok'?'\u2714 Alles actueel en passend':v.v0==='warn'?'\u26A0 Aanpassingen nodig':v.v0==='spec'?'\uD83D\uDC65 Specialist inschakelen':'\u2014';
+  let b='<h2>1 \u00B7 Doel</h2><table>'
+    +'<tr><th style="width:34%">Doel</th><td>'+val('doel')+'</td></tr>'
+    +'<tr><th>Betrokkenen</th><td>'+val('betrek')+'</td></tr>'
+    +'<tr><th>Gewenst moment</th><td>'+val('wanneer')+'</td></tr>'
+    +'<tr><th>Achterliggende overweging</th><td>'+val('overweging')+'</td></tr></table>'
+    +'<h2>2 \u00B7 Huidige situatie</h2><table>'
+    +'<tr><th style="width:34%">Gezinssituatie</th><td>'+val('gezin')+'</td></tr>'
+    +'<tr><th>Samenlevings-/huwelijkse situatie</th><td>'+val('samen')+'</td></tr>'
+    +'<tr><th>Vermogen</th><td>'+val('verm')+'</td></tr>'
+    +'<tr><th>Liquiditeit &amp; inkomens</th><td>'+val('liq')+'</td></tr></table>'
+    +'<h2>3 \u00B7 Juridisch</h2><table>'
+    +[['j1','Actueel testament'],['j2','Levenstestament'],['j3','Huwelijkse voorwaarden / samenlevingscontract actueel'],['j4','Begunstigingen actueel'],['j5','Executeur benoemd']]
+      .map(x=>'<tr><th style="width:60%">'+x[1]+'</th><td>'+(chk(x[0])?'\u2714 ja':'\u2718 nee / onbekend')+'</td></tr>').join('')
+    +(v.jn?'<tr><th>Toelichting</th><td>'+val('jn')+'</td></tr>':'')+'</table>'
+    +'<h2>4 \u00B7 Fiscaal (ter beoordeling fiscalist)</h2><table>'
+    +'<tr><th style="width:34%">Schenkbelasting</th><td>'+val('f1')+'</td></tr>'
+    +'<tr><th>Erfbelasting</th><td>'+val('f2')+'</td></tr>'
+    +'<tr><th>Effect box 1/2/3</th><td>'+val('f3')+'</td></tr>'
+    +'<tr><th>Mogelijke faciliteiten</th><td>'+val('f4')+'</td></tr></table>'
+    +'<h2>5 \u00B7 Gesignaleerde aandachtspunten</h2>'
+    +(flags.length?'<ul>'+flags.map(f=>'<li>'+f+'</li>').join('')+'</ul>':'<p>Geen bijzondere aandachtspunten aangevinkt.</p>')
+    +'<h2>6 \u00B7 Conclusie &amp; vervolg</h2>'
+    +'<div class="concl"><b>Conclusie scan: '+concl+'</b></div>'
+    +'<table><tr><th style="width:34%">Prioriteit</th><td>'+val('v1')+'</td></tr>'
+    +'<tr><th>Acties</th><td>'+val('v2')+'</td></tr>'
+    +'<tr><th>Specialisten</th><td>'+val('v3')+'</td></tr>'
+    +'<tr><th>Evaluatie</th><td>'+val('v4')+'</td></tr></table>';
+  openPrint('Concept-regieplan \u00B7 VermogensoverdrachtScan\u00A9',b);
+}
+function printDossier(){
+  const parts=[];let n=0;
+  if(persons.length){
+    n++;const svg=buildSVG();
+    parts.push('<h2>'+n+' \u00B7 Gezinssituatie</h2>'
+      +(svg?'<div class="svgbox">'+svg+'</div>':'')
+      +'<table><tr><th>Naam</th><th>Relatie</th><th>Geboren</th><th>Leeftijd</th><th>Overleden</th><th>Notitie</th></tr>'
+      +gezinTableRows().map(p=>{const a=ageOf(p);return '<tr><td><b>'+esc(p.naam)+'</b></td><td>'+esc(relTxt(p))+'</td><td>'+(fmtD(p.geb)||'\u2014')+'</td><td>'+(a!==null?(p.ovl?a+' (bij overlijden)':a):'\u2014')+'</td><td>'+(p.ovl?'\u2020 '+fmtD(p.ovl):'\u2014')+'</td><td>'+(esc(p.not)||'')+'</td></tr>';}).join('')+'</table>');
+  }
+  if(verm.length){
+    n++;let bez=0,schd=0;
+    const rows=verm.map(i=>{if(i.cat==='schuld')schd+=i.w;else bez+=i.w;
+      return '<tr><td><b>'+esc(i.oms)+'</b></td><td>'+VCATNL[i.cat]+'</td><td>Box '+i.box+'</td><td>'+EIGNL[i.eig]+'</td><td class="num">'+(i.cat==='schuld'?'-':'')+' \u20AC '+NF.format(i.w)+'</td></tr>';}).join('');
+    parts.push('<h2>'+n+' \u00B7 Vermogensoverzicht</h2><table><tr><th>Omschrijving</th><th>Categorie</th><th>Box</th><th>Eigenaar</th><th class="num">Waarde</th></tr>'+rows
+      +'<tr class="tot"><td colspan="4">Totaal netto vermogen</td><td class="num">\u20AC '+NF.format(bez-schd)+'</td></tr></table>');
+  }
+  if(ipv.length){
+    n++;
+    parts.push('<h2>'+n+' \u00B7 Inkomen, pensioen &amp; verzekeringen</h2><table><tr><th>Soort</th><th>Omschrijving</th><th>Van / begunstigde</th><th class="num">Bedrag</th><th>Per</th><th>Notitie</th></tr>'
+      +ipv.map(i=>'<tr><td><b>'+ISOORTNL[i.soort]+'</b></td><td>'+esc(i.oms)+'</td><td>'+(EIGNL[i.wie]||i.wie)+'</td><td class="num">\u20AC '+NF.format(i.bedrag)+'</td><td>'+(i.per==='jaar'?'per jaar':'kapitaal')+'</td><td>'+(esc(i.not)||'')+'</td></tr>').join('')+'</table>');
+  }
+  if(sch.length){
+    n++;const tot=sch.filter(x=>x.soort!=='lening').reduce((s,x)=>s+x.bedrag,0);
+    const per=schTotalen();
+    parts.push('<h2>'+n+' \u00B7 Schenkingsregister</h2><table><tr><th>Datum</th><th>Schenker</th><th>Ontvanger</th><th class="num">Bedrag</th><th>Soort</th><th>Uitsl.cl.</th><th>Notarieel</th><th>Notitie</th></tr>'
+      +sch.slice().sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')).map(x=>'<tr><td>'+(fmtD(x.datum)||'\u2014')+(x.status==='voorgenomen'?' (voorgenomen)':'')+'</td><td>'+(EIGNL[x.schenker]||x.schenker)+'</td><td><b>'+esc(x.ontv)+'</b></td><td class="num">\u20AC '+NF.format(x.bedrag)+'</td><td>'+SOORTNL[x.soort]+'</td><td>'+x.uits+'</td><td>'+x.not+'</td><td>'+(esc(x.notitie)||'')+'</td></tr>').join('')
+      +'<tr class="tot"><td colspan="3">Totaal (excl. leningen)</td><td class="num">\u20AC '+NF.format(tot)+'</td><td colspan="4"></td></tr></table>'
+      +'<h3>Totaal per ontvanger</h3><table style="max-width:70%"><tr><th>Ontvanger</th><th class="num">Totaal</th></tr>'
+      +Object.keys(per).map(x=>'<tr><td>'+esc(x)+'</td><td class="num">\u20AC '+NF.format(per[x])+'</td></tr>').join('')+'</table>');
+  }
+  if(docs.length){
+    n++;
+    parts.push('<h2>'+n+' \u00B7 Documentenregister</h2><table><tr><th>Document</th><th>Status</th><th>Datum</th><th>Laatst beoordeeld</th><th>Bewaarplaats</th><th>Notitie</th></tr>'
+      +docs.map(d=>'<tr><td><b>'+esc(d.naam)+'</b></td><td>'+DSTATTXT[d.status]+'</td><td>'+(fmtD(d.datum)||'\u2014')+'</td><td>'+(fmtD(d.beoord)||'\u2014')+'</td><td>'+(esc(d.plaats)||'\u2014')+'</td><td>'+(esc(d.not)||'')+'</td></tr>').join('')+'</table>');
+  }
+  if(wensen.length){
+    n++;
+    parts.push('<h2>'+n+' \u00B7 Wensenregister</h2><table><tr><th>Wens</th><th>Betrokkene(n)</th><th>Status</th><th>Instrument (indicatie)</th><th>Notitie</th></tr>'
+      +wensen.map(w=>'<tr><td><b>'+esc(w.wens)+'</b></td><td>'+(esc(w.wie)||'\u2014')+'</td><td>'+WSTATTXT[w.status]+'</td><td>'+WINSTRNL[w.instr]+'</td><td>'+(esc(w.not)||'')+'</td></tr>').join('')+'</table>');
+  }
+  if(specs.length){
+    n++;
+    parts.push('<h2>'+n+' \u00B7 Specialisten &amp; doorverwijzingen</h2><table><tr><th>Rol</th><th>Naam</th><th>Kantoor / contact</th><th>Opdracht</th><th>Status</th></tr>'
+      +specs.map(s=>'<tr><td><b>'+esc(s.rol)+'</b></td><td>'+(esc(s.naam)||'\u2014')+'</td><td>'+(esc(s.contact)||'\u2014')+'</td><td>'+(esc(s.opdracht)||'\u2014')+'</td><td>'+esc(s.status)+'</td></tr>').join('')+'</table>');
+  }
+  if(acties.length||$('evalDatum').value){
+    n++;
+    let b='<h2>'+n+' \u00B7 Actielijst &amp; evaluatiemoment</h2>';
+    if(acties.length)b+='<table><tr><th>Actie</th><th>Eigenaar</th><th>Deadline</th><th>Status</th><th>Notitie</th></tr>'
+      +acties.map(a=>'<tr><td><b>'+esc(a.actie)+'</b></td><td>'+esc(a.eig)+'</td><td>'+(fmtD(a.deadline)||'\u2014')+'</td><td>'+ASTATTXT[a.status]+'</td><td>'+(esc(a.not)||'')+'</td></tr>').join('')+'</table>';
+    if($('evalDatum').value)b+='<div class="concl"><b>Evaluatiemoment: '+fmtD($('evalDatum').value)+'</b>'+($('evalOms').value?' \u2014 '+esc($('evalOms').value):'')+'</div>';
+    parts.push(b);
+  }
+  const allSig=[].concat(gezinSignals(),vermSignals(),schSignals(),docSignals(),wensSignals(),actieSignals());
+  if(allSig.length){
+    n++;
+    parts.push('<h2>'+n+' \u00B7 Signalering (automatisch)</h2><ul>'+allSig.map(s=>'<li>'+s+'</li>').join('')+'</ul>');
+  }
+  if(!parts.length){alert('Het dossier is nog leeg. Vul eerst een of meer registers of laad het voorbeeld.');return;}
+  openPrint('Klantdossier generationele vermogensoverdracht',parts.join(''));
+}
+
+/* ═══════════ DEMO ═══════════ */
+function loadDemo(){
+  $('kopNaam').value='J. en M. van Dijk';$('kopNr').value='2026-014';
+  persons=[
+    {id:'p_c1',naam:'Jan van Dijk',rol:'c1',ges:'m',kant:null,kindVan:null,ouderId:null,geb:'1954-03-12',ovl:null,not:'gehuwd 2012, huwelijkse voorwaarden'},
+    {id:'p_c2',naam:'Marianne van Dijk',rol:'c2',ges:'v',kant:null,kindVan:null,ouderId:null,geb:'1957-06-24',ovl:null,not:'gehuwd 2012, huwelijkse voorwaarden'},
+    {id:'p_ex1',naam:'Els (1e huwelijk Jan)',rol:'ex',ges:'v',kant:'c1',kindVan:null,ouderId:null,geb:'1955-01-15',ovl:null,not:'moeder van Peter en Sophie'},
+    {id:'p_k1',naam:'Peter',rol:'kind',ges:'m',kant:null,kindVan:'c1',ouderId:null,geb:'1983-04-02',ovl:null,not:'ligt in echtscheiding; schenkingswens \u20AC 300.000'},
+    {id:'p_k2',naam:'Sophie',rol:'kind',ges:'v',kant:null,kindVan:'c1',ouderId:null,geb:'1986-09-18',ovl:null,not:null},
+    {id:'p_k3',naam:'Linda',rol:'kind',ges:'v',kant:null,kindVan:'c2',ouderId:null,geb:'1988-02-07',ovl:null,not:'dochter Marianne; wens: Franse woning'},
+    {id:'p_ke1',naam:'Anouk',rol:'kindex',ges:'v',kant:null,kindVan:null,ouderId:'p_k1',geb:'1984-11-30',ovl:null,not:'echtscheiding loopt'},
+    {id:'p_kp1',naam:'Mark',rol:'kindpartner',ges:'m',kant:null,kindVan:null,ouderId:'p_k2',geb:'1985-05-21',ovl:null,not:null},
+    {id:'p_kk1',naam:'Daan',rol:'kleinkind',ges:'m',kant:null,kindVan:null,ouderId:'p_k1',geb:'2010-05-11',ovl:null,not:null},
+    {id:'p_kk2',naam:'Fleur',rol:'kleinkind',ges:'v',kant:null,kindVan:null,ouderId:'p_k1',geb:'2012-12-03',ovl:null,not:null},
+    {id:'p_kk3',naam:'Noor',rol:'kleinkind',ges:'v',kant:null,kindVan:null,ouderId:'p_k2',geb:'2015-07-22',ovl:null,not:null},
+    {id:'p_kk4',naam:'Sem',rol:'kleinkind',ges:'m',kant:null,kindVan:null,ouderId:'p_k2',geb:'2018-01-30',ovl:null,not:null},
+    {id:'p_kk5',naam:'Julia',rol:'kleinkind',ges:'v',kant:null,kindVan:null,ouderId:'p_k3',geb:'2019-10-14',ovl:null,not:null}
+  ];
+  verm=[
+    {id:'v_1',oms:'Eigen woning (hypotheekvrij)',cat:'woning',box:'1',eig:'samen',w:1250000},
+    {id:'v_2',oms:'Beleggingsportefeuille',cat:'beleggingen',box:'3',eig:'samen',w:750000},
+    {id:'v_3',oms:'Spaargeld',cat:'spaargeld',box:'3',eig:'samen',w:180000},
+    {id:'v_4',oms:'Vakantiewoning Frankrijk',cat:'vastgoedbl',box:'3',eig:'c2',w:420000}
+  ];
+  ipv=[
+    {id:'i_1',soort:'aow',oms:'AOW Jan',wie:'c1',bedrag:18000,per:'jaar',not:null},
+    {id:'i_2',soort:'aow',oms:'AOW Marianne',wie:'c2',bedrag:18000,per:'jaar',not:null},
+    {id:'i_3',soort:'pensioen',oms:'Werkgeverspensioen Jan',wie:'c1',bedrag:32000,per:'jaar',not:'partnerpensioen: hoogte controleren'},
+    {id:'i_4',soort:'orv',oms:'ORV (oude polis)',wie:'c1',bedrag:100000,per:'kapitaal',not:'begunstiging: staat de ex er nog op?'}
+  ];
+  sch=[
+    {id:'s_1',datum:'2026-09-01',status:'voorgenomen',schenker:'c1',ontv:'Peter',bedrag:300000,soort:'belast',uits:'onbekend',not:'onbekend',notitie:'t.b.v. aankoop woning; Peter ligt in echtscheiding'}
+  ];
+  docs=[
+    {id:'d_1',naam:'Testament cli\u00EBnt 1',status:'aandacht',datum:'2004-05-10',beoord:null,plaats:'Notaris (onbekend welke)',not:'van v\u00F3\u00F3r huwelijk 2012'},
+    {id:'d_2',naam:'Testament cli\u00EBnt 2',status:'aandacht',datum:'2004-05-10',beoord:null,plaats:'Notaris (onbekend welke)',not:'van v\u00F3\u00F3r huwelijk 2012'},
+    {id:'d_3',naam:'Levenstestament cli\u00EBnt 1',status:'ontbreekt',datum:null,beoord:null,plaats:null,not:'urgent i.v.m. geheugenklachten'},
+    {id:'d_4',naam:'Levenstestament cli\u00EBnt 2',status:'ontbreekt',datum:null,beoord:null,plaats:null,not:null},
+    {id:'d_5',naam:'Huwelijkse voorwaarden / samenlevingscontract',status:'onbekend',datum:'2012-06-15',beoord:null,plaats:null,not:'inhoud opvragen'},
+    {id:'d_6',naam:'Begunstigingen verzekeringen & pensioen',status:'onbekend',datum:null,beoord:null,plaats:null,not:null},
+    {id:'d_7',naam:'Eigendomsakte vakantiewoning Frankrijk',status:'onbekend',datum:null,beoord:null,plaats:null,not:'Frans recht van toepassing?'}
+  ];
+  wensen=[
+    {id:'w_1',wens:'Vakantiewoning Frankrijk naar Linda',wie:'Linda',status:'besproken',instr:'testament',not:'andere kinderen weten hier nog niets van'},
+    {id:'w_2',wens:'Peter helpen bij aankoop woning (\u20AC 300.000)',wie:'Peter',status:'nog',instr:'schenking',not:'alternatief: familielening; uitsluitingsclausule i.v.m. scheiding'}
+  ];
+  acties=[
+    {id:'a_1',actie:'Levenstestamenten laten opstellen (beiden)',eig:'Notaris',deadline:'2026-09-15',status:'open',not:'urgent: wilsbekwaamheid Jan'},
+    {id:'a_2',actie:'Huwelijkse voorwaarden opvragen en laten beoordelen',eig:'Adviseur',deadline:'2026-08-15',status:'open',not:null},
+    {id:'a_3',actie:'Begunstiging ORV controleren en aanpassen',eig:'Adviseur',deadline:'2026-08-01',status:'bezig',not:'eigen domein adviseur'}
+  ];
+  specs=[
+    {id:'sp_1',rol:'Notaris',naam:'Nog te selecteren \u2014 internationale expertise',contact:null,opdracht:'Testamenten actualiseren + legaat Franse woning + levenstestamenten',status:'te benaderen'},
+    {id:'sp_2',rol:'Fiscalist',naam:null,contact:null,opdracht:'Schenking \u20AC 300.000: vormgeving en gevolgen beoordelen',status:'te benaderen'}
+  ];
+  const d=new Date();d.setFullYear(d.getFullYear()+1);
+  $('evalDatum').value=d.toISOString().slice(0,10);
+  $('evalOms').value='Jaarlijkse evaluatie regieplan Van Dijk + check uitvoering acties';
+  scanState.cur=0;
+  renderAll();renderStep();
+}
+function renderAll(){renderGezin();renderVerm();renderSch();renderDocs();renderWensen();renderActies();}
+document.getElementById('nvhpLogoHdr').src=NVHPLOGO;
+renderStep();renderCase();renderAll();
+</script>
+</body>
+</html>
